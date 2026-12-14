@@ -370,4 +370,46 @@ theorem not_isPCG_of_four_six [Finite G] {a b : G} (ha : orderOf a = 4) (hb : or
   · rw [← map_pow, ← hc]
     simp [e, mul_assoc]
 
+theorem orderOf_mul_of_commute_prime {x y : G} {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hpq : p ≠ q) (hx : orderOf x = p) (hy : orderOf y = q) (hxy : Commute x y) :
+    orderOf (x * y) = p * q := by
+  have hcop : (orderOf x).Coprime (orderOf y) := by
+    rw [hx, hy]
+    exact (Nat.coprime_primes hp hq).mpr hpq
+  rw [hxy.orderOf_mul_eq_mul_orderOf_of_coprime hcop, hx, hy]
+
+theorem orderOf_pow_prime_of_ne {y : G} {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
+    (hy : orderOf y = q) : orderOf (y ^ p) = q := by
+  rw [Nat.Coprime.orderOf_pow (by rw [hy]; exact (Nat.coprime_primes hq hp).mpr hpq.symm), hy]
+
+/-- **Three primes** (proof of Theorem 2.1). If `x, y, z` have pairwise distinct prime orders
+`p, q, r` and `z` commutes with `x` and `y`, then `P(G)` is not a cograph. -/
+theorem not_isPCG_of_commute_three_primes [Finite G] {x y z : G} {p q r : ℕ} (hp : p.Prime)
+    (hq : q.Prime) (hr : r.Prime) (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r)
+    (hx : orderOf x = p) (hy : orderOf y = q) (hz : orderOf z = r) (hxz : Commute x z)
+    (hyz : Commute y z) : ¬IsPCG G := by
+  have hzq := orderOf_pow_prime_of_ne hq hr hqr hz
+  have hzp := orderOf_pow_prime_of_ne hp hr hpr hz
+  refine IsCographWitness.not_isPCG (g := x * z ^ q) (h := y * z ^ p) (p := r) (q := q) (r := p)
+    (isCographWitness_iff.mpr ⟨hr, hq, hp, hqr.symm, ?_, ?_, ?_, fun h ↦ absurd h hpq.symm⟩)
+  · rw [orderOf_mul_of_commute_prime hp hr hpr hx hzq (hxz.pow_right q), mul_comm]
+  · rw [orderOf_mul_of_commute_prime hq hr hqr hy hzp (hyz.pow_right p), mul_comm]
+  · rw [(hxz.pow_right q).mul_pow, (hyz.pow_right p).mul_pow, ← hx, ← hy, pow_orderOf_eq_one,
+      pow_orderOf_eq_one, one_mul, one_mul, ← pow_mul, ← pow_mul, hx, hy, mul_comm]
+
+/-- **Two subgroups** (proof of Theorem 2.1). If `x` has prime order `p` and commutes with `y`
+and `y'` of prime order `q ≠ p`, where `y ∉ ⟨y'⟩`, then `P(G)` is not a cograph. -/
+theorem not_isPCG_of_commute_two [Finite G] {x y y' : G} {p q : ℕ} (hp : p.Prime)
+    (hq : q.Prime) (hpq : p ≠ q) (hx : orderOf x = p) (hy : orderOf y = q)
+    (hy' : orderOf y' = q) (hxy : Commute x y) (hxy' : Commute x y') (hyy : y ∉ zpowers y') :
+    ¬IsPCG G := by
+  refine IsCographWitness.not_isPCG (g := x * y) (h := x * y') (p := p) (q := q) (r := q)
+    (isCographWitness_iff.mpr ⟨hp, hq, hq, hpq, orderOf_mul_of_commute_prime hp hq hpq hx hy hxy,
+      orderOf_mul_of_commute_prime hp hq hpq hx hy' hxy', ?_, fun _ hmem ↦ ?_⟩)
+  · rw [hxy.mul_pow, hxy'.mul_pow, ← hy, pow_orderOf_eq_one, hy, ← hy', pow_orderOf_eq_one]
+  · rw [hxy.mul_pow, hxy'.mul_pow, ← hx, pow_orderOf_eq_one, one_mul, one_mul] at hmem
+    have h1 : y ∈ zpowers (y ^ orderOf x) := mem_zpowers_of_orderOf_dvd (c := y) (mem_zpowers y)
+      (pow_mem (mem_zpowers y) _) (by rw [hx, orderOf_pow_prime_of_ne hp hq hpq hy, hy])
+    exact hyy (zpowers_le_of_mem (zpowers_le_of_mem (pow_mem (mem_zpowers y') _) hmem) h1)
+
 end Papers.arxiv_2106_14217

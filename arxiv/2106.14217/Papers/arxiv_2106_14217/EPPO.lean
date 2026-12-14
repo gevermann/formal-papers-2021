@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2106_14217.Basic
+public import Mathlib.GroupTheory.Nilpotent
 import Papers.arxiv_2106_14217.Minimal
 
 import Mathlib.Data.Nat.Factorization.PrimePow
@@ -151,5 +152,143 @@ power-cograph group. -/
 theorem isPCG_of_isCyclic_of_card_eq_mul [Finite G] [IsCyclic G] {p q : ℕ} (hp : p.Prime)
     (hq : q.Prime) (hpq : p ≠ q) (hG : Nat.card G = p * q) : IsPCG G :=
   isPCG_of_isCyclic_iff.mpr (hG ▸ Or.inr (Or.inr ⟨p, q, hp, hq, hpq, rfl⟩))
+
+private theorem not_prime_sq_dvd_card_of_isNilpotent [Finite G] [Group.IsNilpotent G]
+    (hPCG : IsPCG G) {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) {y : G}
+    (hy : orderOf y = q) : ¬(p ^ 2 ∣ Nat.card G) := by
+  intro hp2
+  obtain ⟨N, hN, -⟩ := Group.IsNilpotent.exists_normal_card_eq_of_dvd_card hp2
+  by_cases ha : ∃ a ∈ N, orderOf a = p ^ 2
+  · obtain ⟨a, -, hoa⟩ := ha
+    have hcop : (orderOf a).Coprime (orderOf y) := by
+      rw [hoa, hy]
+      exact ((Nat.coprime_primes hp hq).mpr hpq).pow_left 2
+    have hcomm : Commute a y := Group.IsNilpotent.commute_of_orderOf_coprime hcop
+    have hord : orderOf (a * y) = p ^ 2 * q := by
+      rw [hcomm.orderOf_mul_eq_mul_orderOf_of_coprime hcop, hoa, hy]
+    have hcyc := hPCG.subgroup (zpowers (a * y))
+    rw [isPCG_of_isCyclic_iff, Nat.card_zpowers, hord] at hcyc
+    exact (Nat.not_isPrimePowOrSemiprime_iff (Nat.mul_pos (pow_pos hp.pos 2) hq.pos)).mpr
+      (Or.inr ⟨p, q, hp, hq, hpq, dvd_rfl⟩) hcyc
+  · push Not at ha
+    have hord_eq : ∀ a ∈ N, a ≠ 1 → orderOf a = p := by
+      intro a haN ha1
+      have hdvd : orderOf a ∣ p ^ 2 := by
+        simpa [hN] using orderOf_dvd_natCard (⟨a, haN⟩ : N)
+      rw [Nat.dvd_prime_pow hp] at hdvd
+      obtain ⟨k, hk2, hk⟩ := hdvd
+      interval_cases k
+      · exact absurd (orderOf_eq_one_iff.mp (by simpa using hk)) ha1
+      · simpa using hk
+      · exact absurd (by simpa using hk) (ha a haN)
+    have hNgt : 1 < Nat.card N := by
+      rw [hN]
+      exact one_lt_pow₀ hp.one_lt (by decide)
+    have : Nontrivial N := Finite.one_lt_card_iff_nontrivial.mp hNgt
+    obtain ⟨x₁, hx₁1⟩ := exists_ne (1 : N)
+    have hx₁N : (x₁ : G) ∈ N := x₁.2
+    have hx₁ne : (x₁ : G) ≠ 1 := Subtype.coe_ne_coe.mpr hx₁1
+    have hox₁ : orderOf (x₁ : G) = p := hord_eq x₁ hx₁N hx₁ne
+    have hlt : Nat.card (zpowers (x₁ : G)) < Nat.card N := by
+      rw [Nat.card_zpowers, hox₁, hN]
+      exact lt_self_pow₀ hp.one_lt (by decide)
+    have hx₂ : ∃ x₂ ∈ N, x₂ ∉ zpowers (x₁ : G) := by
+      by_contra hsub
+      push Not at hsub
+      have hle : N ≤ zpowers (x₁ : G) := fun z hz ↦ hsub z hz
+      have := Subgroup.card_le_of_le hle
+      omega
+    obtain ⟨x₂, hx₂N, hx₂mem⟩ := hx₂
+    have hx₂ne : x₂ ≠ 1 := fun h ↦ hx₂mem (h ▸ one_mem _)
+    have hox₂ : orderOf x₂ = p := hord_eq x₂ hx₂N hx₂ne
+    have hyx₁ : Commute y (x₁ : G) := Group.IsNilpotent.commute_of_orderOf_coprime (by
+      rw [hy, hox₁]; exact (Nat.coprime_primes hq hp).mpr hpq.symm)
+    have hyx₂ : Commute y x₂ := Group.IsNilpotent.commute_of_orderOf_coprime (by
+      rw [hy, hox₂]; exact (Nat.coprime_primes hq hp).mpr hpq.symm)
+    exact not_isPCG_of_commute_two hq hp hpq.symm hy hox₂ hox₁ hyx₂ hyx₁ hx₂mem hPCG
+
+/-- **Theorem 1.1** (`t:nilp_cograph`, Cameron–Manna–Mehatari, citing [cmm, Theorem 3.2]).
+A nontrivial finite nilpotent group `G` is a power-cograph group iff either `|G|` is a prime power
+or `G` is cyclic of order `p q` for distinct primes `p, q`. -/
+theorem thm_1_1 [Finite G] [Nontrivial G] [Group.IsNilpotent G] :
+    IsPCG G ↔ IsPrimePow (Nat.card G) ∨
+      (IsCyclic G ∧ ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p ≠ q ∧ Nat.card G = p * q) := by
+  refine ⟨fun hPCG ↦ ?_, fun h ↦ ?_⟩
+  · by_cases hpp : IsPrimePow (Nat.card G)
+    · exact Or.inl hpp
+    · refine Or.inr ?_
+      let := Fintype.ofFinite G
+      have hcard_ne : Nat.card G ≠ 1 :=
+        (Finite.one_lt_card_iff_nontrivial.mpr inferInstance).ne'
+      obtain ⟨p, q, hp, hq, hpq, hpG, hqG⟩ := exists_two_primes_of_not_isPrimePow hcard_ne hpp
+      have : Fact p.Prime := ⟨hp⟩
+      have : Fact q.Prime := ⟨hq⟩
+      obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card (G := G) p
+        (by rwa [← Nat.card_eq_fintype_card])
+      obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card (G := G) q
+        (by rwa [← Nat.card_eq_fintype_card])
+      have hr_mem : ∀ r : ℕ, r.Prime → r ∣ Nat.card G → r = p ∨ r = q := by
+        intro r hr hrG
+        by_contra hrne
+        obtain ⟨hrp, hrq⟩ := not_or.mp hrne
+        have : Fact r.Prime := ⟨hr⟩
+        obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card (G := G) r
+          (by rwa [← Nat.card_eq_fintype_card])
+        have hxz : Commute x z := Group.IsNilpotent.commute_of_orderOf_coprime (by
+          rw [hx, hz]; exact (Nat.coprime_primes hp hr).mpr (Ne.symm hrp))
+        have hyz : Commute y z := Group.IsNilpotent.commute_of_orderOf_coprime (by
+          rw [hy, hz]; exact (Nat.coprime_primes hq hr).mpr (Ne.symm hrq))
+        exact not_isPCG_of_commute_three_primes hp hq hr hpq (Ne.symm hrp) (Ne.symm hrq)
+          hx hy hz hxz hyz hPCG
+      have hnp2 := not_prime_sq_dvd_card_of_isNilpotent hPCG hp hq hpq hy
+      have hnq2 := not_prime_sq_dvd_card_of_isNilpotent hPCG hq hp hpq.symm hx
+      have hcard_pos : 0 < Nat.card G := Nat.card_pos
+      have hfac : ∀ r : ℕ, (Nat.card G).factorization r = if r = p ∨ r = q then 1 else 0 := by
+        intro r
+        by_cases hr : r.Prime
+        · by_cases hrdvd : r ∣ Nat.card G
+          · rcases hr_mem r hr hrdvd with rfl | rfl
+            · simp only [true_or, ↓reduceIte]
+              have h1 : 1 ≤ (Nat.card G).factorization r :=
+                (hr.pow_dvd_iff_le_factorization hcard_pos.ne').mp (by simpa using hpG)
+              have h2 : ¬(2 ≤ (Nat.card G).factorization r) :=
+                fun hle ↦ hnp2 ((hr.pow_dvd_iff_le_factorization hcard_pos.ne').mpr hle)
+              omega
+            · simp only [or_true, ↓reduceIte]
+              have h1 : 1 ≤ (Nat.card G).factorization r :=
+                (hr.pow_dvd_iff_le_factorization hcard_pos.ne').mp (by simpa using hqG)
+              have h2 : ¬(2 ≤ (Nat.card G).factorization r) :=
+                fun hle ↦ hnq2 ((hr.pow_dvd_iff_le_factorization hcard_pos.ne').mpr hle)
+              omega
+          · have : ¬(r = p ∨ r = q) := fun h ↦ by rcases h with rfl | rfl <;> exact hrdvd ‹_›
+            simp only [this, ↓reduceIte]
+            exact Nat.factorization_eq_zero_of_not_dvd hrdvd
+        · have : ¬(r = p ∨ r = q) := fun h ↦ by
+            rcases h with rfl | rfl
+            · exact hr hp
+            · exact hr hq
+          simp only [this, ↓reduceIte]
+          exact Nat.factorization_eq_zero_of_not_prime _ hr
+      have hcard_eq : Nat.card G = p * q := by
+        have hfac_pq : (p * q).factorization = (Nat.card G).factorization := by
+          ext r
+          rw [Nat.factorization_mul hp.ne_zero hq.ne_zero, Finsupp.add_apply,
+            Nat.Prime.factorization hp, Nat.Prime.factorization hq, hfac r]
+          split_ifs with h
+          · rcases h with rfl | rfl
+            · simp [hpq]
+            · simp [hpq.symm]
+          · obtain ⟨hrp, hrq⟩ := not_or.mp h
+            simp [hrp, hrq]
+        exact (Nat.factorization_inj (Nat.mul_ne_zero hp.ne_zero hq.ne_zero)
+          hcard_pos.ne' hfac_pq).symm
+      have hxy : Commute x y := Group.IsNilpotent.commute_of_orderOf_coprime (by
+        rw [hx, hy]; exact (Nat.coprime_primes hp hq).mpr hpq)
+      have hoxy : orderOf (x * y) = Nat.card G := by
+        rw [orderOf_mul_of_commute_prime hp hq hpq hx hy hxy, hcard_eq]
+      exact ⟨isCyclic_of_orderOf_eq_card (x * y) hoxy, p, q, hp, hq, hpq, hcard_eq⟩
+  · rcases h with hpp | ⟨hcyc, p, q, hp, hq, hpq, hcard⟩
+    · exact isPCG_of_isPrimePow_card hpp
+    · exact isPCG_of_isCyclic_of_card_eq_mul hp hq hpq hcard
 
 end Papers.arxiv_2106_14217

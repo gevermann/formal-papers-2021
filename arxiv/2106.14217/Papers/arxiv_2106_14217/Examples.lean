@@ -13,7 +13,10 @@ module
 
 public import Papers.arxiv_2106_14217.Minimal
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
+public import Mathlib.GroupTheory.SemidirectProduct
+public import Mathlib.Data.ZMod.Defs
 import Papers.arxiv_2106_14217.EPPO
+import Mathlib.FieldTheory.Finite.Basic
 
 /-!
 # Maximal cyclic subgroups and dihedral groups (Section 4)
@@ -145,5 +148,130 @@ theorem hasGKEdge_C12_D12 :
     ⟨DihedralGroup.r 1, DihedralGroup.orderOf_r_one⟩⟩
   rw [orderOf_ofAdd_eq_addOrderOf, ZMod.addOrderOf_coe 2 (by norm_num)]
   norm_num
+
+section Semidirect
+
+private theorem mulAut_multiplicative_zmod_apply {p : ℕ} [Fact p.Prime]
+    (e : MulAut (Multiplicative (ZMod p))) :
+    ∃ c : (ZMod p)ˣ, ∀ a : Multiplicative (ZMod p),
+      e a = Multiplicative.ofAdd ((c : ZMod p) * Multiplicative.toAdd a) := by
+  let a1 : Multiplicative (ZMod p) := Multiplicative.ofAdd 1
+  have h1 : e a1 ≠ 1 := fun h ↦ by
+    have : a1 = 1 := e.injective (h.trans (map_one e).symm)
+    have h01 : (1 : ZMod p) = 0 := congrArg Multiplicative.toAdd this
+    exact one_ne_zero h01
+  let c0 : ZMod p := Multiplicative.toAdd (e a1)
+  have hc0 : c0 ≠ 0 := fun h ↦ h1 (by simpa [c0] using congrArg Multiplicative.ofAdd h)
+  refine ⟨Units.mk0 c0 hc0, fun a ↦ ?_⟩
+  have ha : a = a1 ^ (Multiplicative.toAdd a).val := by
+    apply Multiplicative.toAdd.injective
+    simp [a1]
+  conv_lhs => rw [ha, map_pow]
+  apply Multiplicative.toAdd.injective
+  simp [c0, mul_comm]
+
+theorem semidirect_pow_right_eq_one {p q m : ℕ} (hp : p.Prime) (_hq : q.Prime)
+    (_hpq : p ≠ q) (φ : Multiplicative (ZMod (q ^ m)) →* MulAut (Multiplicative (ZMod p)))
+    (hφ : Function.Injective φ) (a : Multiplicative (ZMod p))
+    {b : Multiplicative (ZMod (q ^ m))} (hb : b ≠ 1) :
+    (⟨a, b⟩ : Multiplicative (ZMod p) ⋊[φ] Multiplicative (ZMod (q ^ m))) ^ orderOf b = 1 := by
+  have : Fact p.Prime := ⟨hp⟩
+  obtain ⟨c, hc⟩ := mulAut_multiplicative_zmod_apply (φ b)
+  have hc1 : (c : ZMod p) ≠ 1 := by
+    intro hc1
+    have hφ1 : φ b = 1 := by
+      ext x
+      have hx := hc x
+      rw [hc1, one_mul] at hx
+      exact hx
+    exact hb (hφ (hφ1.trans (map_one φ).symm))
+  have hφk : ∀ j : ℕ, ∀ x : Multiplicative (ZMod p),
+      (φ (b ^ j)) x = Multiplicative.ofAdd ((c : ZMod p) ^ j * Multiplicative.toAdd x) := by
+    intro j x
+    rw [map_pow]
+    induction j with
+    | zero => simp
+    | succ j ihj =>
+      rw [pow_succ', MulAut.mul_apply, hc, ihj]
+      simp [pow_succ', mul_assoc]
+  have hc_pow : (c : ZMod p) ^ orderOf b = 1 := by
+    have hφb : φ (b ^ orderOf b) = 1 := by rw [pow_orderOf_eq_one, map_one]
+    have hx := congrArg (fun e ↦ Multiplicative.toAdd (e (Multiplicative.ofAdd 1))) hφb
+    rw [hφk, toAdd_ofAdd, toAdd_ofAdd, mul_one] at hx
+    simpa using hx
+  have hsum : ∑ i ∈ Finset.range (orderOf b), (c : ZMod p) ^ i = 0 := by
+    have hmul : ((c : ZMod p) - 1) * ∑ i ∈ Finset.range (orderOf b), (c : ZMod p) ^ i = 0 := by
+      rw [mul_comm, geom_sum_mul, hc_pow, sub_self]
+    exact (mul_eq_zero.mp hmul).resolve_left (sub_ne_zero.mpr hc1)
+  have hpow_mk : ∀ k : ℕ,
+      (⟨a, b⟩ : Multiplicative (ZMod p) ⋊[φ] Multiplicative (ZMod (q ^ m))) ^ k =
+        ⟨Multiplicative.ofAdd
+          ((∑ i ∈ Finset.range k, (c : ZMod p) ^ i) * Multiplicative.toAdd a), b ^ k⟩ := by
+    intro k
+    induction k with
+    | zero => ext <;> simp
+    | succ k ih =>
+      rw [pow_succ, ih, SemidirectProduct.mul_def]
+      ext
+      · dsimp only
+        rw [hφk, Finset.sum_range_succ, add_mul]
+        apply Multiplicative.toAdd.injective
+        simp
+      · dsimp only
+        rw [pow_succ]
+  rw [hpow_mk, hsum, zero_mul, pow_orderOf_eq_one]
+  rfl
+
+/-- Every element of a faithful semidirect product `C_p ⋊ C_{q^m}` has order `1`, `p`, or a
+power of `q`. In particular, it is an EPPO group. -/
+theorem isEPPO_semidirect_prime_primePow {p q m : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
+    (φ : Multiplicative (ZMod (q ^ m)) →* MulAut (Multiplicative (ZMod p)))
+    (hφ : Function.Injective φ) :
+    IsEPPO (Multiplicative (ZMod p) ⋊[φ] Multiplicative (ZMod (q ^ m))) := by
+  have : Fact p.Prime := ⟨hp⟩
+  have : NeZero (q ^ m) := ⟨pow_ne_zero m hq.ne_zero⟩
+  rw [isEPPO_iff]
+  intro ⟨a, b⟩ hx
+  by_cases hb : b = 1
+  · subst hb
+    have ha : a ≠ 1 := fun h ↦ hx (by subst h; rfl)
+    have hord : orderOf (⟨a, 1⟩ :
+        Multiplicative (ZMod p) ⋊[φ] Multiplicative (ZMod (q ^ m))) = orderOf a := by
+      simpa using orderOf_injective (SemidirectProduct.inl (φ := φ))
+        SemidirectProduct.inl_injective a
+    have hcard : orderOf a = p := by
+      have hdvd : orderOf a ∣ p := by
+        simpa [Nat.card_eq_fintype_card, ZMod.card] using orderOf_dvd_natCard a
+      exact (Nat.dvd_prime hp).mp hdvd |>.resolve_left (fun h ↦ ha (orderOf_eq_one_iff.mp h))
+    rw [hord, hcard]
+    exact hp.isPrimePow
+  · have hdvd1 : orderOf (⟨a, b⟩ :
+        Multiplicative (ZMod p) ⋊[φ] Multiplicative (ZMod (q ^ m))) ∣ orderOf b :=
+      orderOf_dvd_of_pow_eq_one (semidirect_pow_right_eq_one hp hq hpq φ hφ a hb)
+    have hdvd2 : orderOf b ∣ q ^ m := by
+      simpa [Nat.card_eq_fintype_card, ZMod.card] using orderOf_dvd_natCard b
+    have hdvd : orderOf (⟨a, b⟩ :
+        Multiplicative (ZMod p) ⋊[φ] Multiplicative (ZMod (q ^ m))) ∣ q ^ m :=
+      hdvd1.trans hdvd2
+    rw [Nat.dvd_prime_pow hq] at hdvd
+    obtain ⟨k, -, hk⟩ := hdvd
+    rcases k with _ | k
+    · exact absurd (orderOf_eq_one_iff.mp (by simpa using hk)) hx
+    · exact hk ▸ hq.isPrimePow.pow (Nat.succ_ne_zero k)
+
+/-- **Theorem 4.3** (`main.tex:428–430`). Let `p` and `q < p` be primes and `G` be a faithful
+semidirect product of `C_p` by `C_{q^m}`. Then `P(G)` is a cograph. -/
+theorem thm_4_3 {p q m : ℕ} (hp : p.Prime) (hq : q.Prime) (hqp : q < p)
+    (φ : Multiplicative (ZMod (q ^ m)) →* MulAut (Multiplicative (ZMod p)))
+    (hφ : Function.Injective φ) :
+    IsPCG (Multiplicative (ZMod p) ⋊[φ] Multiplicative (ZMod (q ^ m))) := by
+  have : NeZero p := ⟨hp.ne_zero⟩
+  have : NeZero (q ^ m) := ⟨pow_ne_zero m hq.ne_zero⟩
+  have : Finite (Multiplicative (ZMod p) ⋊[φ] Multiplicative (ZMod (q ^ m))) :=
+    Finite.of_equiv (Multiplicative (ZMod p) × Multiplicative (ZMod (q ^ m)))
+      ⟨fun x ↦ ⟨x.1, x.2⟩, fun x ↦ (x.left, x.right), fun ⟨_, _⟩ ↦ rfl, fun ⟨_, _⟩ ↦ rfl⟩
+  exact thm_1_2_pcg (isEPPO_semidirect_prime_primePow hp hq hqp.ne' φ hφ)
+
+end Semidirect
 
 end Papers.arxiv_2106_14217

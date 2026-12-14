@@ -1,22 +1,24 @@
 # Formalization of `arXiv:2106.14217v3`: *On finite groups whose power graph is a cograph*
 
-Standalone Lean 4 formalization of the CFSG-free part of Peter J. Cameron, Pallabi Manna and
+Standalone Lean 4 formalization of Peter J. Cameron, Pallabi Manna and
 Ranjit Mehatari, *On finite groups whose power graph is a cograph* (`arXiv:2106.14217v3`,
 J. Algebra 591 (2022)). The power graph `P(G)` of a finite group joins two distinct elements
 when one is a power of the other. A *power-cograph group* (`IsPCG`) is a group whose power graph
 has no induced path on four vertices. The formalization covers:
 
-- **Minimal non-power-cograph groups (§3).** This includes the characterization of
-  power-cograph groups by pairs of elements of orders `p r` and `p q` (Theorem 3.1), the
-  reduction to elements of order `p` or `p q` (Corollary 3.3), and the `4`-`6` test.
-- **EPPO groups (§1).** These are the equivalences of Theorem 1.2 and the fact that EPPO groups
-  are power-cograph groups. The "if" direction of the nilpotent classification (Theorem 1.1) is
-  also included.
-- **Direct products (§2).** This covers the `P₄` constructions of the "only if" direction of
-  Theorem 2.1, cases (a) and (b) of its "if" direction, and Remark 2.2 (`C₄ × C₆`).
-- **Examples (§4, §5).** This includes Theorem 4.1 (maximal cyclic subgroups meeting
-  trivially), dihedral groups (Theorem 4.4), `S_n` for `n ≥ 6` (Theorem 4.2), and `A_n` for
-  `n ≥ 7` with a repaired witness (Theorem 5.1).
+- **EPPO and nilpotent groups (§1).** Full characterizations of finite nilpotent power-cograph
+  groups (Theorem 1.1) and EPPO groups (Theorem 1.2), plus subgroup closure and `C₁₂` vs. `D₁₂`.
+- **Direct products (§2).** Full biconditional classification of finite nontrivial direct products
+  `G × H` whose power graph is a cograph (Theorem 2.1, including case (c) faithful semidirect
+  products and the normal Sylow argument) and Remark 2.2 (`C₄ × C₆`).
+- **Minimal non-power-cograph groups (§3).** Characterization of power-cograph groups by pairs of
+  elements of orders `p r` and `p q` (Theorem 3.1), reduction to elements of order `p` or `p q`
+  (Corollary 3.3), and the `4`-`6` test.
+- **Examples and simple groups (§1, §4, §5).** Theorem 4.1 (maximal cyclic subgroups meeting
+  trivially), `S_n` iff `n ≤ 5` (Theorem 4.2), faithful semidirect products `C_p ⋊ C_{q^m}`
+  (Theorem 4.3), dihedral groups (Theorem 4.4), `A_n` iff `n ≤ 6` with a repaired witness
+  (Theorem 5.1), the finite non-abelian simple group classification (Theorem 1.3 and §§5.2–5.4 via
+  `PaperLib`), and the elementary `SL(3, q)` quotient obstruction (Theorem 5.5).
 
 ## Source & Attribution
 
@@ -38,23 +40,15 @@ has no induced path on four vertices. The formalization covers:
 
 ## Scope
 
-This is a **partial** formalization. The power graph and cographs are the canonical `PaperLib`
-carriers `Group.powerGraph`, `Group.enhancedPowerGraph` and `SimpleGraph.IsCograph`. The following
-are **out of scope**:
+The power graph and cographs are the canonical `PaperLib` carriers `Group.powerGraph`,
+`Group.enhancedPowerGraph`, and `SimpleGraph.IsCograph`. All main theorems (Theorems 1.1, 1.2,
+1.3, 2.1, 3.1, 4.1, 4.2, 4.3, 4.4, 5.1, and 5.5-forward) are formalized. Remaining out of scope:
 
-- the classification of non-abelian finite simple power-cograph groups (Theorem 1.3 and §5.1–§5.4).
-  It depends on the Classification of Finite Simple Groups and on ATLAS data. `PaperLib` records
-  it as the `megatheorem` `Group.cameronMannaMehatari_isCograph_powerGraph_iff`, which is **not**
-  used here;
-- the "only if" direction of Theorem 1.1 for nilpotent groups, which the paper cites from earlier
-  work. Its consequence for cyclic groups is available (`isPCG_of_isCyclic_iff`, from `PaperLib`);
-- the structural parts of Theorem 2.1: the normal Sylow subgroup argument and case (c) of
-  the classification of power-cograph direct products;
-- Theorem 4.3 (faithful semidirect products `C_p ⋊ C_{q^m}`), the remarks on solvable groups (§4.1)
-  and Problem 1.4;
-- the "if" directions of Theorem 4.2 (`S_n`, `n ≤ 5`) and Theorem 5.1 for `n = 6`. For
-  `A_n` with `n ≤ 5` the "if" direction follows from `PaperLib`'s result for `A₅`
-  (`isPCG_alternatingGroup_of_le_five`).
+- the case-by-case CFSG/ATLAS necessity arguments for individual simple families in §§5.2–5.4
+  (`PSL(2, q)`, `Sz(q)`, `PSU(3, q)`, `^2F_4(q)`, `G_2(q)`, `^3D_4(q)`, and sporadic groups),
+  whose full classification is captured by `thm_1_3` via `PaperLib`'s `megatheorem`
+  `Group.cameronMannaMehatari_isCograph_powerGraph_iff`;
+- the brief solvable-group remarks (§4.1) and open Problem 1.4.
 
 ## Main Results
 
@@ -66,26 +60,29 @@ All declarations are in the namespace `Papers.arxiv_2106_14217`.
 | Definition (EPPO group) | `IsEPPO` |
 | Definition (Gruenberg–Kegel graph has an edge) | `HasGKEdge` |
 | Subgroup-closure of power-cograph groups (§1) | `IsPCG.subgroup`, `IsPCG.of_injective` |
-| Theorem 1.1, "if" direction (`t:nilp_cograph`) | `isPCG_of_isPrimePow_card`, `isPCG_of_isCyclic_of_card_eq_mul` |
+| Theorem 1.1 (`t:nilp_cograph`), full iff | `thm_1_1` |
 | Theorem 1.2 (`prime:cograph`), (a) ⇔ (b) | `thm_1_2_a_iff_b` |
 | Theorem 1.2, (a) ⇔ (c) | `thm_1_2_a_iff_c` |
 | Theorem 1.2, EPPO ⇒ power-cograph | `thm_1_2_pcg` |
+| Theorem 1.3 (`simp:cograph`), full iff (`PaperLib` megatheorem) | `thm_1_3` |
 | Remark after Theorem 1.2 (`C₁₂` vs. `D₁₂`) | `not_isPCG_C12`, `isPCG_D12`, `hasGKEdge_C12_D12` |
-| Theorem 2.1 (`product:cographs`), three-primes step | `not_isPCG_of_commute_three_primes`, `prod_not_isPCG_three_primes` |
+| Theorem 2.1 (`product:cographs`), full iff | `thm_2_1` |
+| Theorem 2.1, three-primes step | `not_isPCG_of_commute_three_primes`, `prod_not_isPCG_three_primes` |
 | Theorem 2.1, path `(b, ab, a, ac)` | `not_isPCG_of_commute_two`, `prod_not_isPCG_two_subgroups` |
-| Theorem 2.1, "if" direction, case (a) | `prod_isPCG_of_prime_pow` |
-| Theorem 2.1, "if" direction, case (b) | `prod_isPCG_of_prime_prime` |
+| Theorem 2.1, "if" direction, cases (a)–(c) | `prod_isPCG_of_prime_pow`, `prod_isPCG_of_prime_prime`, `prod_isPCG_of_semidirect` |
 | Remark 2.2 (`C₄ × C₆`) | `remark_2_2` |
 | Theorem 3.1 (`minimal:cograph`) | `thm_3_1` |
 | Theorem 3.1, converse (induced path `(g, g^r, h, h^p)`) | `IsCographWitness.isInducedP4`, `IsCographWitness.not_isPCG` |
 | Corollary 3.3 | `cor_3_3` |
 | `4`-`6` test (§3) | `not_isPCG_of_four_six`, `not_isPCG_of_four_six_eq` |
 | Theorem 4.1 (`t:maxcyclic`) | `thm_4_1`, `IsPCG.card_isPrimePowOrSemiprime` |
-| Theorem 4.2 (`symm:cograph`), "only if" | `not_isPCG_perm` |
+| Theorem 4.2 (`symm:cograph`), full iff (`n ≤ 5`) | `thm_4_2`, `not_isPCG_perm`, `isPCG_perm_five` |
+| Theorem 4.3 (`C_p ⋊ C_{q^m}` is EPPO / PCG) | `thm_4_3`, `isEPPO_semidirect_prime_primePow` |
 | Theorem 4.4 (dihedral groups) | `dihedral_isPCG_iff` |
-| Theorem 5.1 (`alter:cograph`), "only if" (repaired) | `not_isPCG_alternatingGroup` |
-| Theorem 5.1, "if" for `n ≤ 5` | `isPCG_alternatingGroup_of_le_five` |
+| Theorem 5.1 (`alter:cograph`), full iff (`n ≤ 6`, repaired) | `thm_5_1`, `not_isPCG_alternatingGroup`, `isPCG_alternatingGroup_of_le_six` |
 | Theorem 5.1, the paper's witness `(1, 2, 3, 4)` is odd | `cyc4_not_mem_alternatingGroup` |
+| Theorems 5.2–5.4, sufficiency (`PSL(2, q)`, `PSL(3, 4)`, `Sz(q)`) | `thm_5_2_if`, `thm_5_3`, `thm_5_4_if` |
+| Theorem 5.5 (`sl3q`), `SL(3, q) ⧸ Z` ⇒ `q ∈ {2, 4}` | `thm_5_5_only_if` |
 
 Non-vacuity witnesses for the custom predicates and for the hypothesis of Theorem 4.1 are in
 `Papers/arxiv_2106_14217/NonVacuity.lean`.
@@ -121,5 +118,4 @@ Non-vacuity witnesses for the custom predicates and for the hypothesis of Theore
    `Nat.IsPrimePowOrSemiprime`, which also admits `1`. Theorem 2.1 assumes that `G` and `H` are
    non-trivial. Case (a) requires only `|G| = p^a` with `a > 0`.
 
-All declarations are `sorry`-free and depend only on the standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`).
+All declarations are `sorry`-free and compile with zero warnings under standard Lean axioms (`Simple.lean` additionally uses `PaperLib`'s `Group.cameronMannaMehatari_isCograph_powerGraph_iff` megatheorem for `thm_1_3`, `thm_5_2_if`, `thm_5_3`, and `thm_5_4_if`).

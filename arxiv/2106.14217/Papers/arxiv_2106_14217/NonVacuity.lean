@@ -16,6 +16,9 @@ public import Papers.arxiv_2106_14217.EPPO
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 import Papers.arxiv_2106_14217.Symmetric
 import Papers.arxiv_2106_14217.Examples
+public import Papers.arxiv_2106_14217.Products
+public import Papers.arxiv_2106_14217.Simple
+public import Mathlib.GroupTheory.SemidirectProduct
 
 /-!
 # Non-vacuity witnesses
@@ -169,5 +172,54 @@ theorem thm_4_1_hyps :
         (zpowers_le.mpr hxM')
     exact hne (hzxM.symm.trans hzxM')
   · exact dihedral_isPCG_iff.mpr (Or.inr (Or.inl Nat.prime_three.isPrimePow))
+
+/-- **Non-vacuity of `IsFaithfulPrimeSemidirect` and Case 3 of `thm_2_1`.** -/
+theorem thm_2_1_case3_nonvacuous :
+    ∃ (φ : Multiplicative (ZMod 2) →* MulAut (Multiplicative (ZMod 3))),
+      Function.Injective φ ∧
+      IsFaithfulPrimeSemidirect (Multiplicative (ZMod 3) ⋊[φ] Multiplicative (ZMod 2)) 3 2 1 ∧
+      IsPCG (Multiplicative (ZMod 2) ×
+        (Multiplicative (ZMod 3) ⋊[φ] Multiplicative (ZMod 2))) := by
+  let invAut : MulAut (Multiplicative (ZMod 3)) :=
+    { toFun := fun x ↦ x⁻¹
+      invFun := fun x ↦ x⁻¹
+      left_inv := inv_inv
+      right_inv := inv_inv
+      map_mul' := fun x y ↦ by rw [mul_inv, mul_comm] }
+  let φ : Multiplicative (ZMod 2) →* MulAut (Multiplicative (ZMod 3)) :=
+    { toFun := fun k ↦ if (Multiplicative.toAdd k).val = 0 then 1 else invAut
+      map_one' := by simp
+      map_mul' := fun a b ↦ by
+        fin_cases a <;> fin_cases b <;> ext x <;> fin_cases x <;> decide }
+  have hφ_inj : Function.Injective φ := by
+    intro a b hab
+    fin_cases a <;> fin_cases b
+    · rfl
+    · exact absurd (congrArg (fun e : MulAut (Multiplicative (ZMod 3)) ↦
+        Multiplicative.toAdd (e (Multiplicative.ofAdd 1))) hab) (by decide)
+    · exact absurd (congrArg (fun e : MulAut (Multiplicative (ZMod 3)) ↦
+        Multiplicative.toAdd (e (Multiplicative.ofAdd 1))) hab) (by decide)
+    · rfl
+  have hsemi : IsFaithfulPrimeSemidirect
+      (Multiplicative (ZMod 3) ⋊[φ] Multiplicative (ZMod 2)) 3 2 1 :=
+    isFaithfulPrimeSemidirect_iff.mpr ⟨φ, hφ_inj, ⟨MulEquiv.refl _⟩⟩
+  have : Finite (Multiplicative (ZMod 3) ⋊[φ] Multiplicative (ZMod 2)) :=
+    Finite.of_injective (fun x ↦ (x.left, x.right))
+      (fun a b h ↦ SemidirectProduct.ext (congrArg Prod.fst h) (congrArg Prod.snd h))
+  have : Nontrivial (Multiplicative (ZMod 3) ⋊[φ] Multiplicative (ZMod 2)) :=
+    ⟨⟨1, SemidirectProduct.inl (Multiplicative.ofAdd 1),
+      fun h ↦ absurd (congrArg SemidirectProduct.left h) (by decide)⟩⟩
+  refine ⟨φ, hφ_inj, hsemi, ?_⟩
+  refine thm_2_1.mpr (Or.inr (Or.inr ⟨3, 2, 1, Nat.prime_three, Nat.prime_two, le_rfl, by decide,
+    Or.inl ⟨by rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card],
+      inferInstance, hsemi⟩⟩))
+
+/-- **Non-vacuity of `thm_1_3` and `thm_5_3`.** `PSL(3, 4)` is a non-abelian simple
+power-cograph group in `Group.IsCMMCographSimpleFamily`. -/
+theorem thm_1_3_nonvacuous :
+    IsPCG (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (GaloisField 2 2)) ∧
+      Group.IsCMMCographSimpleFamily
+        (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (GaloisField 2 2)) :=
+  ⟨thm_5_3, Or.inr (Or.inr ⟨MulEquiv.refl _⟩)⟩
 
 end Papers.arxiv_2106_14217
