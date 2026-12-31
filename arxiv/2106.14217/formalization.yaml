@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2106.14217"
-  description: "Lean 4 formalization of Cameron, Manna, Mehatari, On finite groups whose power graph is a cograph (arXiv:2106.14217): nilpotent and EPPO groups (Theorems 1.1–1.2), simple groups (Theorem 1.3), direct products (Theorem 2.1), minimal non-cograph witnesses (Theorem 3.1), semidirect, dihedral, symmetric, alternating, and SL(3, q) groups (Theorems 4.1–4.4, 5.1–5.5)."
+  description: "Partial Lean 4 formalization of Cameron, Manna, Mehatari, On finite groups whose power graph is a cograph (arXiv:2106.14217v3) under standard Lean axioms: nilpotent and EPPO groups (Theorems 1.1–1.2), direct products (Theorem 2.1), minimal non-cograph witnesses (Theorem 3.1, Remark 3.2, Corollary 3.3), solvable/dihedral/symmetric examples (Theorems 4.1–4.4, Example 4.5, Example 4.6 counterexample), alternating, PSL(2, q), PSL(3, 4), PSU(3, q), SL(3, q), PSp(4, q), higher-rank classical families (Theorems 5.1–5.3, 5.5-forward, 5.6, §§5.1–5.3), and concrete sporadic groups (Observation 5.8 M₁₁, plus M₂₂ and HS)."
   authors:
     - "Formal Papers Contributor"
   license: "Apache-2.0"
@@ -47,8 +47,104 @@ automation:
     - method: "autonomous"
 
 status:
+  scope: "partial"
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2106_14217.thm_1_1"
+      file: "Papers/arxiv_2106_14217/EPPO.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.thm_1_2_a_iff_b"
+      file: "Papers/arxiv_2106_14217/EPPO.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.thm_1_2_a_iff_c"
+      file: "Papers/arxiv_2106_14217/EPPO.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.thm_2_1"
+      file: "Papers/arxiv_2106_14217/Products.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.thm_3_1"
+      file: "Papers/arxiv_2106_14217/Minimal.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.remark_3_2"
+      file: "Papers/arxiv_2106_14217/Minimal.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.cor_3_3"
+      file: "Papers/arxiv_2106_14217/Minimal.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.thm_4_1"
+      file: "Papers/arxiv_2106_14217/Examples.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.thm_4_2"
+      file: "Papers/arxiv_2106_14217/Symmetric.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.thm_4_3"
+      file: "Papers/arxiv_2106_14217/Examples.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.dihedral_isPCG_iff"
+      file: "Papers/arxiv_2106_14217/Examples.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.example_4_5"
+      file: "Papers/arxiv_2106_14217/Examples.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_heisenberg3_semidirect_C2"
+      file: "Papers/arxiv_2106_14217/Examples.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.thm_5_1"
+      file: "Papers/arxiv_2106_14217/Symmetric.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.psl2_isPCG_iff"
+      file: "Papers/arxiv_2106_14217/PSL2.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.isPCG_psl3_4"
+      file: "Papers/arxiv_2106_14217/PSL2.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.thm_5_2"
+      file: "Papers/arxiv_2106_14217/Unitary.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.thm_5_3"
+      file: "Papers/arxiv_2106_14217/Unitary.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.thm_5_5_only_if"
+      file: "Papers/arxiv_2106_14217/Simple.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.thm_5_6"
+      file: "Papers/arxiv_2106_14217/Symplectic.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_psu_of_three_le"
+      file: "Papers/arxiv_2106_14217/Unitary.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_psp_of_two_le"
+      file: "Papers/arxiv_2106_14217/Symplectic.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_psl_of_four_le"
+      file: "Papers/arxiv_2106_14217/Symplectic.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.obs_5_8"
+      file: "Papers/arxiv_2106_14217/Sporadic.lean"
+      sorry_count: 0
+
+fidelity:
+  notes:
+    - title: "Theorem 5.1 witness parity repair"
+      kind: "repair"
+      summary: "For n >= 7, the paper's witness a = (1, 2, 3, 4) is an odd permutation and therefore not in A_n; replacing it with the even permutation a = (1, 2, 3, 4)(5, 6) preserves order 4 and a^2 = b^3, completing the proof of Theorem 5.1."
+      source_location: "Section 5, Theorem 5.1"
+      latex_labels:
+        - "alter:cograph"
+      lean_decls:
+        - "Papers.arxiv_2106_14217.cyc4_not_mem_alternatingGroup"
+        - "Papers.arxiv_2106_14217.thm_5_1"
+    - title: "Example 4.6 counterexample (H_3 semidirect C_2)"
+      kind: "counterexample"
+      summary: "No semidirect product of the extraspecial group H_3 of order 27 and exponent 3 (HeisenbergGroup (ZMod 3)) with C_2 is a power-cograph group; every such group fails Theorem 3.1."
+      source_location: "Section 4.1, Example 4.6"
+      lean_decls:
+        - "Papers.arxiv_2106_14217.not_isPCG_heisenberg3_semidirect_C2"
 
 review:
   status: "agent-reviewed"

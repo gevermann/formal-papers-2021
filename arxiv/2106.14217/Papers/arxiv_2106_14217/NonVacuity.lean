@@ -17,7 +17,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 import Papers.arxiv_2106_14217.Symmetric
 import Papers.arxiv_2106_14217.Examples
 public import Papers.arxiv_2106_14217.Products
-public import Papers.arxiv_2106_14217.Simple
+public import Papers.arxiv_2106_14217.PSL2
 public import Mathlib.GroupTheory.SemidirectProduct
 
 /-!
@@ -214,12 +214,55 @@ theorem thm_2_1_case3_nonvacuous :
     Or.inl ⟨by rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card],
       inferInstance, hsemi⟩⟩))
 
-/-- **Non-vacuity of `thm_1_3` and `thm_5_3`.** `PSL(3, 4)` is a non-abelian simple
-power-cograph group in `Group.IsCMMCographSimpleFamily`. -/
-theorem thm_1_3_nonvacuous :
-    IsPCG (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (GaloisField 2 2)) ∧
-      Group.IsCMMCographSimpleFamily
-        (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (GaloisField 2 2)) :=
-  ⟨thm_5_3, Or.inr (Or.inr ⟨MulEquiv.refl _⟩)⟩
+/-- **Non-vacuity of `IsMinimalNonPCG` (Remark 3.2).** `C₁₂` is a minimal non-power-cograph
+group: it is not a power-cograph group, while every proper subgroup has order dividing `12` and
+strictly less than `12` (hence in `{1, 2, 3, 4, 6}`), so it is a power-cograph group. -/
+theorem isMinimalNonPCG_nonvacuous : IsMinimalNonPCG (Multiplicative (ZMod 12)) := by
+  refine isMinimalNonPCG_iff.mpr ⟨not_isPCG_C12, fun H hH ↦ ?_⟩
+  have hcard12 : Nat.card (Multiplicative (ZMod 12)) = 12 := by
+    rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
+  have hdvd : Nat.card H ∣ 12 := by
+    simpa [hcard12] using Subgroup.card_subgroup_dvd_card H
+  have hlt : Nat.card H < 12 := by
+    have hle := Nat.le_of_dvd (by decide) hdvd
+    refine lt_of_le_of_ne hle fun heq ↦ hH.ne ?_
+    exact Subgroup.eq_top_of_card_eq H (by rw [hcard12, heq])
+  have hpos : 0 < Nat.card H := Nat.card_pos
+  have hpp : (Nat.card H).IsPrimePowOrSemiprime := by
+    interval_cases h : Nat.card H
+    · exact Nat.isPrimePowOrSemiprime_one
+    · exact Nat.prime_two.isPrimePow.isPrimePowOrSemiprime
+    · exact Nat.prime_three.isPrimePow.isPrimePowOrSemiprime
+    · exact (show IsPrimePow 4 from ⟨2, 2, Nat.prime_two.prime, by decide, by decide⟩)
+        |>.isPrimePowOrSemiprime
+    · exact absurd hdvd (by decide)
+    · exact Nat.isPrimePowOrSemiprime_iff.mpr
+        (Or.inr (Or.inr ⟨2, 3, Nat.prime_two, Nat.prime_three, by decide, by decide⟩))
+    · exact absurd hdvd (by decide)
+    · exact absurd hdvd (by decide)
+    · exact absurd hdvd (by decide)
+    · exact absurd hdvd (by decide)
+    · exact absurd hdvd (by decide)
+  exact isPCG_of_isCyclic_iff.mpr hpp
+
+/-- **Non-vacuity of `psl2_isPCG_iff` and `isPCG_psl3_4`.** Both sides of `psl2_isPCG_iff` occur:
+`PSL(2, 4)` and `PSL(3, 4)` are power-cograph groups, whereas `PSL(2, 64)` is not
+(since `(64 - 1) / gcd(63, 2) = 63 = 3² · 7`). -/
+theorem psl_simple_nonvacuous :
+    IsPCG (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 2)) ∧
+    ¬ IsPCG (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 6)) ∧
+    IsPCG (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (GaloisField 2 2)) := by
+  refine ⟨(psl2_isPCG_iff (p := 2) (k := 2) (by decide) (by decide)).mpr ?_,
+    fun h ↦ ?_, isPCG_psl3_4⟩
+  · refine ⟨Nat.prime_two, by decide, by decide, ?_, ?_⟩
+    · change (3 : ℕ).IsPrimePowOrSemiprime
+      exact Nat.prime_three.isPrimePow.isPrimePowOrSemiprime
+    · change (5 : ℕ).IsPrimePowOrSemiprime
+      exact (by decide : Nat.Prime 5).isPrimePow.isPrimePowOrSemiprime
+  · obtain ⟨_, _, _, h63, _⟩ := (psl2_isPCG_iff (p := 2) (k := 6) (by decide) (by decide)).mp h
+    have hnot : ¬ (63 : ℕ).IsPrimePowOrSemiprime :=
+      (Nat.not_isPrimePowOrSemiprime_iff (by decide)).mpr
+        (Or.inr ⟨3, 7, Nat.prime_three, by decide, by decide, by decide⟩)
+    exact hnot h63
 
 end Papers.arxiv_2106_14217

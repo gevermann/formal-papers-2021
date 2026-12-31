@@ -12,62 +12,33 @@ module
 -/
 
 public import Papers.arxiv_2106_14217.Basic
-public import PaperLib.GroupTheory.PowerGraph.CographSimple
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 import Papers.arxiv_2106_14217.Minimal
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
-import TauCeti.GroupTheory.SpecificGroups.CFSG.Suzuki.Simple
 
 /-!
-# Finite Simple Groups and `SL(3, q)` Quotients (`arXiv:2106.14217` §§1, 5)
+# `SL(3, q)` Quotients (`arXiv:2106.14217` §5.2)
 
-This file formalizes the simple-group and `SL(3, q)` results from Sections 1 and 5 of
-Cameron–Manna–Mehatari (`arXiv:2106.14217v3`):
+This file formalizes the elementary `SL(3, q)` quotient obstruction from Section 5.2 of
+Cameron–Manna–Mehatari (`arXiv:2106.14217v3`) under standard Lean axioms:
 
-* `thm_1_3` (Theorem 1.3 / `simp:cograph`): classification of finite non-abelian simple groups
-  whose power graph is a cograph via `PaperLib`
-  (`Group.cameronMannaMehatari_isCograph_powerGraph_iff`, covering `PSL(2, q)`, `Sz(2 ^ (2m + 1))`,
-  and `PSL(3, 4)` with `Group.IsPSL2CographParam` and `Group.IsSuzukiCographParam`).
-* `thm_5_2_if` / `thm_5_3` / `thm_5_4_if`: sufficiency corollaries for `PSL(2, q)`, `PSL(3, 4)`,
-  and `Sz(2 ^ (2m + 1))`.
-* `thm_5_5_only_if` (Theorem 5.5 / `sl3q`): elementary proof that if any quotient `SL(3, F) ⧸ Z`
-  by a central subgroup `Z ≤ center SL(3, F)` is a power-cograph group, then `|F| = 2` or `|F| = 4`.
+* `thm_5_5_only_if` (Theorem 5.5 / `sl3q`): if any quotient `SL(3, F) ⧸ Z` by a central subgroup
+  `Z ≤ center SL(3, F)` is a power-cograph group, then `|F| = 2` or `|F| = 4`.
 
-(Theorem 5.1 for `A_n` is proved elementarily in `Papers.arxiv_2106_14217.Symmetric`.)
+Other Section 5 results proved under standard Lean axioms live in sibling modules:
+`Symmetric.lean` (Theorem 5.1 for `A_n`), `PSL2.lean` (§5.1 `PSL(2, q)` biconditional and §5.2
+`PSL(3, 4)`), `Unitary.lean` (Theorems 5.2–5.3 for `PSU(3, q)` and §§5.2–5.3 `PSU(r + 1, q)` for
+`r ≥ 3`), `Symplectic.lean` (Theorem 5.6 for `PSp(4, F)` and §5.3 `PSp(2m, F)`, `PSL(n, F)`), and
+`Sporadic.lean` (Observation 5.8 for `M₁₁`, plus `M₂₂` and `HS`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2106_14217
 
 open scoped MatrixGroups
-
-/-- **Theorem 1.3** (`simp:cograph`). A finite non-abelian simple group `G` is a power-cograph
-group if and only if it belongs to `Group.IsCMMCographSimpleFamily`: `PSL(2, q)` with
-`Group.IsPSL2CographParam`, `Sz(2 ^ (2m + 1))` with `Group.IsSuzukiCographParam`, or
-`PSL(3, 4)`. -/
-theorem thm_1_3 {G : Type*} [Group G] [Finite G] [Group.IsNonabelianSimple G] :
-    IsPCG G ↔ Group.IsCMMCographSimpleFamily G :=
-  isPCG_iff.trans Group.cameronMannaMehatari_isCograph_powerGraph_iff
-
-/-- Sufficiency direction of **Theorem 5.2** (`psl2`): `PSL(2, p ^ k)` is a power-cograph group
-whenever `Group.IsPSL2CographParam p k` holds. -/
-theorem thm_5_2_if {p k : ℕ} [Fact p.Prime] (h : Group.IsPSL2CographParam p k) :
-    IsPCG (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField p k)) :=
-  isPCG_iff.mpr (Group.isCograph_powerGraph_psl_two_of_isPSL2CographParam h)
-
-/-- **Theorem 5.3** (`psl34`): `PSL(3, 4)` is a power-cograph group. -/
-theorem thm_5_3 :
-    IsPCG (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (GaloisField 2 2)) :=
-  isPCG_iff.mpr Group.isCograph_powerGraph_psl_three_four
-
-/-- Sufficiency direction of **Theorem 5.4** (`suzuki`): `Sz(2 ^ (2m + 1))` is a power-cograph
-group whenever `Group.IsSuzukiCographParam m` holds. -/
-theorem thm_5_4_if {m : ℕ} (h : Group.IsSuzukiCographParam m) :
-    IsPCG ↥(TauCeti.suzukiGroup m) :=
-  isPCG_iff.mpr (Group.isCograph_powerGraph_suzukiGroup_of_isSuzukiCographParam h)
 
 section SL3
 
