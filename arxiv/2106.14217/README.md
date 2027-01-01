@@ -70,10 +70,10 @@ Remaining out of scope:
   `q - 1` factor (`isPrimePowOrSemiprime_sub_one_of_isPCG_suzukiGroup`) are proved; the cyclic
   subgroups of orders `q ± √(2q) + 1` and the sufficiency direction remain out of scope;
 - the Ree groups `²G₂(3^{2m+1})` (§5.1), `²F₄(2^{2m+1})`, Tits group `²F₄(2)'`, `³D₄(q)`,
-  twisted `²D_l`, `²E₆`, `G₂(2^k)` (Theorem 5.7 even `q`), and the `q = 2` cases of
-  `B_l, D_l, F₄, E₆, E₇, E₈` (odd-characteristic untwisted rank-`≥ 2` families are covered by
-  `LieTypeOdd.lean`, and even-characteristic `q = 2^e ≥ 4` untwisted families with two
-  orthogonal simple roots are covered by `LieTypeEven.lean`);
+  `²E₆(2^e)`, `²D₄(2^e)`, `G₂(2^k)` (Theorem 5.7 even `q`), and the `q = 2` cases of
+  `B_l, D_l, ²D_l, F₄, E₆, E₇, E₈` (odd-characteristic untwisted rank-`≥ 2` families plus twisted
+  `²D_l` and `²E₆` are covered by `LieTypeOdd.lean`, and even-characteristic `q = 2^e ≥ 4`
+  families `B_l, D_l, ²D_l, F₄, E₆, E₇, E₈` are covered by `LieTypeEven.lean`);
 - the remaining 11 sporadic simple groups in **Theorem 5.9** (`Co₁`, `Co₂`, `He`, `HN`, `J₃`,
   `J₄`, `Ly`, `O'N`, `Ru`, `Suz`, `Th`), which currently have raw transcribed presentations only
   in `TauCeti` with no permutation models or subgroup-embedding theorems;
@@ -125,8 +125,8 @@ All declarations are in the namespace `Papers.arxiv_2106_14217`.
 | §5.4 (`M₂₂`, `HS`, `M₁₂`, `M₂₃`, `M₂₄`, `J₁`, `J₂`, `McL`, `Co₃`, `Fi₂₂`) | `not_isPCG_M22`, `not_isPCG_HS`, `not_isPCG_M12`, `not_isPCG_M23`, `not_isPCG_M24`, `not_isPCG_J1`, `not_isPCG_J2`, `not_isPCG_McL`, `not_isPCG_Co3`, `not_isPCG_Fi22` |
 | §5.4 (`M`, `B`, `Fi₂₃`, `Fi₂₄'` via Coxeter trees, part of Theorem 5.9) | `not_isPCG_Monster_of_not_comm`, `not_isPCG_BabyMonster_of_not_comm`, `not_isPCG_Fi23_of_not_comm`, `not_isPCG_Fi24Prime_of_not_comm` |
 | Theorem 5.4 (`Sz(q)` structure & `q - 1` necessity, partial) | `suzuki_four_coprime`, `suzuki_card`, `orderOf_unipotent_eq_two_or_four`, `isPrimePowOrSemiprime_sub_one_of_isPCG_suzukiGroup`, `isPrimePowOrSemiprime_sub_one_of_isPCG_suzukiLieGroup`, `centralizer_unipotent_le_unipotentSubgroupOf`, `centralizer_torus_eq_torusRange` |
-| §§5.2–5.3 & Theorem 5.7 (odd-char untwisted rank-`≥ 2` Lie-type families) | `not_isPCG_geckCandidate_of_odd_char`, `not_isPCG_G2_of_odd_char`, `not_isPCG_F4_of_odd_char`, `not_isPCG_E6_of_odd_char`, `not_isPCG_E7_of_odd_char`, `not_isPCG_E8_of_odd_char`, `not_isPCG_B_of_odd_char`, `not_isPCG_D_of_odd_char` |
-| §§5.2–5.3 (even-char `q = 2^e ≥ 4` untwisted Lie-type families) | `not_isPCG_geckCandidate_of_even_char_ge_four`, `not_isPCG_B_of_even_char_ge_four`, `not_isPCG_D_of_even_char_ge_four`, `not_isPCG_F4_of_even_char_ge_four`, `not_isPCG_E6_of_even_char_ge_four`, `not_isPCG_E7_of_even_char_ge_four`, `not_isPCG_E8_of_even_char_ge_four` |
+| §§5.2–5.3 & Theorem 5.7 (odd-char rank-`≥ 2` Lie-type families, incl. `²D_l`, `²E₆`) | `not_isPCG_geckCandidate_of_odd_char_fixed`, `not_isPCG_geckCandidate_of_odd_char`, `not_isPCG_G2_of_odd_char`, `not_isPCG_F4_of_odd_char`, `not_isPCG_E6_of_odd_char`, `not_isPCG_E7_of_odd_char`, `not_isPCG_E8_of_odd_char`, `not_isPCG_B_of_odd_char`, `not_isPCG_D_of_odd_char`, `not_isPCG_twistedD_of_odd_char`, `not_isPCG_twistedE6_of_odd_char` |
+| §§5.2–5.3 (even-char `q = 2^e ≥ 4` Lie-type families, incl. `²D_l`) | `not_isPCG_geckCandidate_of_even_char_ge_four_fixed`, `not_isPCG_geckCandidate_of_even_char_ge_four`, `not_isPCG_B_of_even_char_ge_four`, `not_isPCG_D_of_even_char_ge_four`, `not_isPCG_twistedD_of_even_char_ge_four`, `not_isPCG_F4_of_even_char_ge_four`, `not_isPCG_E6_of_even_char_ge_four`, `not_isPCG_E7_of_even_char_ge_four`, `not_isPCG_E8_of_even_char_ge_four` |
 
 Non-vacuity witnesses for the custom predicates and headline hypotheses are in
 `Papers/arxiv_2106_14217/NonVacuity.lean`.

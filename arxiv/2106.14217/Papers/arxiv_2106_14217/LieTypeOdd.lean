@@ -174,13 +174,15 @@ private lemma torusCharacter_mulSingle_neg_one_neg_simpleRoot
       -t.cartanMatrix i j := by simp
   rw [hprod, hcart, hodd.neg.neg_one_zpow, Units.val_neg, Units.val_one]
 
-/-- **Generic odd-characteristic obstruction** for `FixedPointCandidate d.geckSteinberg` on any
-untwisted `GraphTwistedIndex` of rank `≥ 2` having two Bourbaki nodes `i, k` with odd off-diagonal
-Cartan entries `A_{i,k}` and `A_{k,i}`. -/
-theorem not_isPCG_geckCandidate_of_odd_char
-    (d : GraphTwistedIndex) (hdiag : d.diagramPerm = 1)
+/-- **Generic odd-characteristic obstruction on diagram-fixed nodes**: works for both untwisted
+families (`d.diagramPerm = 1`) and graph-twisted families (`²D_l`, `²E₆`) whenever two Bourbaki
+nodes `i, k` are fixed by `d.diagramPerm` and have odd off-diagonal Cartan entries `A_{i,k}` and
+`A_{k,i}`. -/
+theorem not_isPCG_geckCandidate_of_odd_char_fixed
+    (d : GraphTwistedIndex)
     (hp_odd : Odd d.1.characteristic)
     (i k : Fin d.1.rank)
+    (hfix_i : d.diagramPerm i = i) (hfix_k : d.diagramPerm k = k)
     (hik : Odd (d.1.dynkinType.cartanMatrix i k))
     (hki : Odd (d.1.dynkinType.cartanMatrix k i))
     (hfin : Finite (FixedPointCandidate d.geckSteinberg)) :
@@ -198,8 +200,6 @@ theorem not_isPCG_geckCandidate_of_odd_char
     htwo_ne (by linear_combination -h)
   have hq_odd : Odd d.1.fieldOrder := by
     rw [d.1.fieldOrder_eq_characteristic_pow]; exact hp_odd.pow
-  have hFrob_eq : d.geckSteinberg = d.1.geckFrobenius :=
-    d.geckSteinberg_eq_geckFrobenius_of_diagramPerm_eq_one hdiag
   let rootPt (r : Fin d.1.rank ⊕ Fin d.1.rank) : Multiplicative d.1.Closure →* d.1.GeckGroup :=
     d.1.geckRootSubgroup r
   let xG : d.1.GeckGroup := d.1.geckWeightTorus (Pi.mulSingle i (-1))
@@ -209,19 +209,29 @@ theorem not_isPCG_geckCandidate_of_odd_char
   let zG : d.1.GeckGroup := rootPt (.inl k) (Multiplicative.ofAdd 1)
   let niG : d.1.GeckGroup :=
     d.1.dynkinType.geckSimpleWeylPoint d.1.dynkinType_valid i d.1.Closure
-  have hmem_neg1 : ∀ j : Fin d.1.rank,
-      d.1.geckWeightTorus (Pi.mulSingle j (-1)) ∈ fixedSubgroup d.geckSteinberg := fun j ↦ by
+  have hmem_neg1 : ∀ j : Fin d.1.rank, d.diagramPerm j = j →
+      d.1.geckWeightTorus (Pi.mulSingle j (-1)) ∈ fixedSubgroup d.geckSteinberg := fun j hfj ↦ by
     refine d.geckWeightTorus_mem_fixedSubgroup_geckSteinberg _ fun r ↦ ?_
-    rw [hdiag, inv_one, Equiv.Perm.one_apply]
+    have hiff : d.diagramPerm⁻¹ r = j ↔ r = j := by
+      constructor
+      · intro h; have := congrArg d.diagramPerm h; simpa [hfj] using this
+      · intro h; subst h; exact (Equiv.Perm.inv_eq_iff_eq).mpr hfj.symm
     by_cases hr : r = j
-    · subst hr; simp [hq_odd.neg_one_pow]
-    · simp [Pi.mulSingle_eq_of_ne hr]
-  have hroot_fix : ∀ r : Fin d.1.rank ⊕ Fin d.1.rank, ∀ u : d.1.Closure,
-      u ^ d.1.fieldOrder = u →
-      rootPt r (Multiplicative.ofAdd u) ∈ fixedSubgroup d.geckSteinberg := fun r u hu ↦ by
-    rw [mem_fixedSubgroup, hFrob_eq, d.1.geckFrobenius_geckRootSubgroup]
+    · subst hr; rw [hiff.mpr rfl]; simp [hq_odd.neg_one_pow]
+    · rw [Pi.mulSingle_eq_of_ne hr, Pi.mulSingle_eq_of_ne (mt hiff.mp hr), one_pow]
+  have hroot_fix : ∀ r : Fin d.1.rank ⊕ Fin d.1.rank,
+      DynkinType.diagramRootGeneratorPerm d.diagramPerm r = r →
+      ∀ u : d.1.Closure, u ^ d.1.fieldOrder = u →
+      rootPt r (Multiplicative.ofAdd u) ∈ fixedSubgroup d.geckSteinberg := fun r hfr u hu ↦ by
+    rw [mem_fixedSubgroup, d.geckSteinberg_geckRootSubgroup, hfr]
     change d.1.geckRootSubgroup r (Multiplicative.ofAdd (u ^ d.1.fieldOrder)) = _
     rw [hu]
+  have hfr_inli : DynkinType.diagramRootGeneratorPerm d.diagramPerm (.inl i) = .inl i := by
+    rw [DynkinType.diagramRootGeneratorPerm_apply_inl, hfix_i]
+  have hfr_inri : DynkinType.diagramRootGeneratorPerm d.diagramPerm (.inr i) = .inr i := by
+    rw [DynkinType.diagramRootGeneratorPerm_apply_inr, hfix_i]
+  have hfr_inlk : DynkinType.diagramRootGeneratorPerm d.diagramPerm (.inl k) = .inl k := by
+    rw [DynkinType.diagramRootGeneratorPerm_apply_inl, hfix_k]
   have htwo_pow_q : (2 : d.1.Closure) ^ d.1.fieldOrder = (2 : d.1.Closure) := by
     rw [d.1.fieldOrder_eq_characteristic_pow]
     have hpow : ∀ n : ℕ, (2 : d.1.Closure) ^ (p ^ n) = (2 : d.1.Closure) := fun n ↦ by
@@ -304,33 +314,35 @@ theorem not_isPCG_geckCandidate_of_odd_char
       calc xG = xG ^ p := by rw [ht, pow_add, pow_mul, hx_sq, one_pow, one_mul, pow_one]
         _ = 1 := hx_pow_p_one)
   let FP := fixedSubgroup d.geckSteinberg
-  let xF : FP := ⟨xG, hmem_neg1 i⟩
-  let sKF : FP := ⟨sKG, hmem_neg1 k⟩
-  let yF : FP := ⟨yG, hroot_fix (.inl i) 1 (one_pow _)⟩
-  let y'F : FP := ⟨y'G, hroot_fix (.inr i) 1 (one_pow _)⟩
-  let zF : FP := ⟨zG, hroot_fix (.inl k) 1 (one_pow _)⟩
-  let mkComm (r : Fin d.1.rank ⊕ Fin d.1.rank) (s : FP)
+  let xF : FP := ⟨xG, hmem_neg1 i hfix_i⟩
+  let sKF : FP := ⟨sKG, hmem_neg1 k hfix_k⟩
+  let yF : FP := ⟨yG, hroot_fix (.inl i) hfr_inli 1 (one_pow _)⟩
+  let y'F : FP := ⟨y'G, hroot_fix (.inr i) hfr_inri 1 (one_pow _)⟩
+  let zF : FP := ⟨zG, hroot_fix (.inl k) hfr_inlk 1 (one_pow _)⟩
+  let mkComm (r : Fin d.1.rank ⊕ Fin d.1.rank)
+      (hfr : DynkinType.diagramRootGeneratorPerm d.diagramPerm r = r) (s : FP)
       (hc : s.val * rootPt r (Multiplicative.ofAdd (-(2⁻¹ : d.1.Closure))) * s.val⁻¹ =
         rootPt r (Multiplicative.ofAdd (-(-(2⁻¹ : d.1.Closure))))) :
-      (⟨rootPt r (Multiplicative.ofAdd 1), hroot_fix r 1 (one_pow _)⟩ : FP) ∈ commutator FP := by
+      (⟨rootPt r (Multiplicative.ofAdd 1), hroot_fix r hfr 1 (one_pow _)⟩ : FP) ∈
+        commutator FP := by
     let u0 : d.1.Closure := -(2⁻¹ : d.1.Closure)
     have hadd : -u0 + -u0 = 1 := by simp only [u0, neg_neg]; field_simp; ring
-    have hw : rootPt r (Multiplicative.ofAdd u0) ∈ FP := hroot_fix r u0 hhalf_fix
-    have hcw : s * ⟨_, hw⟩ * s⁻¹ * (⟨_, hw⟩ : FP)⁻¹ = ⟨_, hroot_fix r 1 (one_pow _)⟩ := by
+    have hw : rootPt r (Multiplicative.ofAdd u0) ∈ FP := hroot_fix r hfr u0 hhalf_fix
+    have hcw : s * ⟨_, hw⟩ * s⁻¹ * (⟨_, hw⟩ : FP)⁻¹ = ⟨_, hroot_fix r hfr 1 (one_pow _)⟩ := by
       apply Subtype.ext
       change s.val * rootPt r (Multiplicative.ofAdd u0) * s.val⁻¹ *
         (rootPt r (Multiplicative.ofAdd u0))⁻¹ = rootPt r (Multiplicative.ofAdd 1)
       rw [hc, ← map_inv, ← map_mul, ← ofAdd_neg, ← ofAdd_add, hadd]
     exact hcw ▸ Subgroup.commutator_mem_commutator (Subgroup.mem_top s) (Subgroup.mem_top _)
-  have hyC : yF ∈ commutator FP := mkComm (.inl i) sKF (by
+  have hyC : yF ∈ commutator FP := mkComm (.inl i) hfr_inli sKF (by
     have h := d.1.geckWeightTorus_conj_geckRootSubgroup_root_simpleIndex i
       (Pi.mulSingle k (-1)) (Multiplicative.ofAdd (-(2⁻¹ : d.1.Closure)))
     rw [torusCharacter_mulSingle_neg_one_simpleRoot _ _ _ i k hik, neg_one_mul] at h; exact h)
-  have hy'C : y'F ∈ commutator FP := mkComm (.inr i) sKF (by
+  have hy'C : y'F ∈ commutator FP := mkComm (.inr i) hfr_inri sKF (by
     have h := d.1.geckWeightTorus_conj_geckRootSubgroup_neg_root_simpleIndex i
       (Pi.mulSingle k (-1)) (Multiplicative.ofAdd (-(2⁻¹ : d.1.Closure)))
     rw [torusCharacter_mulSingle_neg_one_neg_simpleRoot _ _ _ i k hik, neg_one_mul] at h; exact h)
-  have hzC : zF ∈ commutator FP := mkComm (.inl k) xF (by
+  have hzC : zF ∈ commutator FP := mkComm (.inl k) hfr_inlk xF (by
     have h := d.1.geckWeightTorus_conj_geckRootSubgroup_root_simpleIndex k
       (Pi.mulSingle i (-1)) (Multiplicative.ofAdd (-(2⁻¹ : d.1.Closure)))
     rw [torusCharacter_mulSingle_neg_one_simpleRoot _ _ _ k i hki, neg_one_mul] at h; exact h)
@@ -344,6 +356,20 @@ theorem not_isPCG_geckCandidate_of_odd_char
     (Subtype.ext hx_comm_y) (Subtype.ext hx_comm_y')
     (fun h ↦ hx_not_comm_z (congrArg Subtype.val h))
     (fun h ↦ hy_not_comm_y' (congrArg Subtype.val h))
+
+/-- **Generic odd-characteristic obstruction** for `FixedPointCandidate d.geckSteinberg` on any
+untwisted `GraphTwistedIndex` of rank `≥ 2` having two Bourbaki nodes `i, k` with odd off-diagonal
+Cartan entries `A_{i,k}` and `A_{k,i}`. -/
+theorem not_isPCG_geckCandidate_of_odd_char
+    (d : GraphTwistedIndex) (hdiag : d.diagramPerm = 1)
+    (hp_odd : Odd d.1.characteristic)
+    (i k : Fin d.1.rank)
+    (hik : Odd (d.1.dynkinType.cartanMatrix i k))
+    (hki : Odd (d.1.dynkinType.cartanMatrix k i))
+    (hfin : Finite (FixedPointCandidate d.geckSteinberg)) :
+    ¬ IsPCG (FixedPointCandidate d.geckSteinberg) :=
+  not_isPCG_geckCandidate_of_odd_char_fixed d hp_odd i k
+    (by rw [hdiag]; rfl) (by rw [hdiag]; rfl) hik hki hfin
 
 private theorem not_isPCG_of_dynkinType_eq
     (d : GraphTwistedIndex) (hdiag : d.diagramPerm = 1)
@@ -512,6 +538,90 @@ theorem not_isPCG_D_of_odd_char {l : ℕ} (hl : 4 ≤ l) {q : PrimePower}
         rw [ite_eq_right (fun h ↦ by cases h),
             ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
       rw [h]; decide)
+    hfin
+
+private theorem not_isPCG_fixed_of_dynkinType_eq
+    (d : GraphTwistedIndex)
+    (hp_odd : Odd d.1.characteristic)
+    (t : DynkinType) (ht : d.1.dynkinType = t)
+    (i k : Fin t.rank)
+    (hfix_i : d.diagramPerm (i.cast (congrArg DynkinType.rank ht).symm) =
+      i.cast (congrArg DynkinType.rank ht).symm)
+    (hfix_k : d.diagramPerm (k.cast (congrArg DynkinType.rank ht).symm) =
+      k.cast (congrArg DynkinType.rank ht).symm)
+    (hik : Odd (t.cartanMatrix i k))
+    (hki : Odd (t.cartanMatrix k i))
+    (hfin : Finite (FixedPointCandidate d.geckSteinberg)) :
+    ¬ IsPCG (FixedPointCandidate d.geckSteinberg) := by
+  have hrank : d.1.rank = t.rank := congrArg DynkinType.rank ht
+  have heq : ∀ a b : Fin t.rank,
+      d.1.dynkinType.cartanMatrix (a.cast hrank.symm) (b.cast hrank.symm) =
+        t.cartanMatrix a b := fun a b ↦ by
+    cases ht; rfl
+  exact not_isPCG_geckCandidate_of_odd_char_fixed d hp_odd
+    (i.cast hrank.symm) (k.cast hrank.symm) hfix_i hfix_k
+    (heq i k ▸ hik) (heq k i ▸ hki) hfin
+
+private lemma graphPermD_fixes {l : ℕ} (hl : 2 ≤ l) (j : Fin l) (hj : j.val + 2 < l) :
+    graphPermD l hl j = j :=
+  graphPermD_apply_of_ne_of_ne l hl j (by omega) (by omega)
+
+/-- **Section 5.3 (twisted `²D_l(q)`, odd `q`)**: for `l ≥ 4` and every odd prime power `q`,
+`²D_l(q)` is not a power-cograph group. -/
+theorem not_isPCG_twistedD_of_odd_char {l : ℕ} (hl : 4 ≤ l) {q : PrimePower}
+    (hv : (LieTypeIndex.twistedD l q).Valid)
+    (hp_odd : Odd (LieTypeIndex.twistedD l q).characteristic)
+    (hfin : Finite (FixedPointCandidate
+      (GraphTwistedIndex.geckSteinberg
+        ⟨⟨.twistedD l q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩))) :
+    ¬ IsPCG (FixedPointCandidate
+      (GraphTwistedIndex.geckSteinberg
+        ⟨⟨.twistedD l q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩)) :=
+  not_isPCG_fixed_of_dynkinType_eq
+    ⟨⟨.twistedD l q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩
+    hp_odd (.D l) rfl
+    (⟨0, by omega⟩ : Fin l) (⟨1, by omega⟩ : Fin l)
+    (by
+      rw [GraphTwistedIndex.diagramPerm_twistedD hv]
+      exact graphPermD_fixes (by omega) ⟨0, by omega⟩ (show 0 + 2 < l by omega))
+    (by
+      rw [GraphTwistedIndex.diagramPerm_twistedD hv]
+      exact graphPermD_fixes (by omega) ⟨1, by omega⟩ (show 1 + 2 < l by omega))
+    (by
+      rw [DynkinType.cartanMatrix_D]
+      have h : CartanMatrix.D l ⟨0, by omega⟩ ⟨1, by omega⟩ = -1 := by
+        unfold CartanMatrix.D; rw [Matrix.of_apply]; dsimp only
+        rw [ite_eq_right (fun h ↦ by cases h),
+            ite_eq_right (by omega), ite_eq_left (by omega)]
+      rw [h]; decide)
+    (by
+      rw [DynkinType.cartanMatrix_D]
+      have h : CartanMatrix.D l ⟨1, by omega⟩ ⟨0, by omega⟩ = -1 := by
+        unfold CartanMatrix.D; rw [Matrix.of_apply]; dsimp only
+        rw [ite_eq_right (fun h ↦ by cases h),
+            ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
+      rw [h]; decide)
+    hfin
+
+/-- **Section 5.3 (twisted `²E₆(q)`, odd `q`)**: for every odd prime power `q`, `²E₆(q)` is not
+a power-cograph group. -/
+theorem not_isPCG_twistedE6_of_odd_char {q : PrimePower}
+    (hv : (LieTypeIndex.twistedE6 q).Valid)
+    (hp_odd : Odd (LieTypeIndex.twistedE6 q).characteristic)
+    (hfin : Finite (FixedPointCandidate
+      (GraphTwistedIndex.geckSteinberg
+        ⟨⟨.twistedE6 q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩))) :
+    ¬ IsPCG (FixedPointCandidate
+      (GraphTwistedIndex.geckSteinberg
+        ⟨⟨.twistedE6 q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩)) :=
+  not_isPCG_fixed_of_dynkinType_eq
+    ⟨⟨.twistedE6 q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩
+    hp_odd .E6 rfl
+    (1 : Fin 6) (3 : Fin 6)
+    (by rw [GraphTwistedIndex.diagramPerm_twistedE6 hv]; exact graphPermE6_apply_one)
+    (by rw [GraphTwistedIndex.diagramPerm_twistedE6 hv]; exact graphPermE6_apply_three)
+    (by simp [DynkinType.cartanMatrix_E6, CartanMatrix.E])
+    (by simp [DynkinType.cartanMatrix_E6, CartanMatrix.E])
     hfin
 
 end Papers.arxiv_2106_14217

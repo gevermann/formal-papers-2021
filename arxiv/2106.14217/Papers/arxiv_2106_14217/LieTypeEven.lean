@@ -192,14 +192,15 @@ private lemma not_isPCG_commutator_mod_center_of_two_A2
     ((show Commute c2 c4 from Subtype.ext hc24).map qHom)
     hqne1 hqne2 (hqne_pair hnc12) (hqne_pair hnc34)
 
-/-- **Generic even-characteristic obstruction (`q = 2^e ≥ 4`)** for
-`FixedPointCandidate d.geckSteinberg` on any untwisted `GraphTwistedIndex` having two orthogonal
-simple roots `i, k` (`A_{i, k} = 0`). -/
-theorem not_isPCG_geckCandidate_of_even_char_ge_four
-    (d : GraphTwistedIndex) (hdiag : d.diagramPerm = 1)
+/-- **Generic even-characteristic obstruction on diagram-fixed nodes (`q = 2^e ≥ 4`)**: works
+for both untwisted families (`d.diagramPerm = 1`) and graph-twisted families (`²D_l`, `l ≥ 5`)
+whenever two orthogonal Bourbaki nodes `i, k` (`A_{i, k} = 0`) are fixed by `d.diagramPerm`. -/
+theorem not_isPCG_geckCandidate_of_even_char_ge_four_fixed
+    (d : GraphTwistedIndex)
     (hchar2 : d.1.characteristic = 2)
     (he : 2 ≤ d.1.fieldExponent)
     (i k : Fin d.1.rank)
+    (hfix_i : d.diagramPerm i = i) (hfix_k : d.diagramPerm k = k)
     (hik : d.1.dynkinType.cartanMatrix i k = 0)
     (hfin : Finite (FixedPointCandidate d.geckSteinberg)) :
     ¬ IsPCG (FixedPointCandidate d.geckSteinberg) := by
@@ -210,8 +211,6 @@ theorem not_isPCG_geckCandidate_of_even_char_ge_four
   have hik_ne : i ≠ k := by
     rintro rfl
     simp at hik
-  have hFrob_eq : d.geckSteinberg = d.1.geckFrobenius :=
-    d.geckSteinberg_eq_geckFrobenius_of_diagramPerm_eq_one hdiag
   obtain ⟨t, ht0, ht1, ht_fix⟩ := exists_frob_fixed_ne_zero_ne_one (K := d.1.Closure) he
   have ht_q : t ^ d.1.fieldOrder = t := by
     rw [d.1.fieldOrder_eq_characteristic_pow,
@@ -235,18 +234,23 @@ theorem not_isPCG_geckCandidate_of_even_char_ge_four
   let rootPt (r : Fin d.1.rank ⊕ Fin d.1.rank) : Multiplicative d.1.Closure →* d.1.GeckGroup :=
     d.1.geckRootSubgroup r
   let FP := fixedSubgroup d.geckSteinberg
-  have hroot_fix : ∀ r : Fin d.1.rank ⊕ Fin d.1.rank, ∀ u : d.1.Closure,
-      u ^ d.1.fieldOrder = u → rootPt r (Multiplicative.ofAdd u) ∈ FP := fun r u hu ↦ by
-    rw [mem_fixedSubgroup, hFrob_eq, d.1.geckFrobenius_geckRootSubgroup]
-    change d.1.geckRootSubgroup r (Multiplicative.ofAdd (u ^ d.1.fieldOrder)) = _
-    rw [hu]
-  have hmem_torus : ∀ j : Fin d.1.rank,
-      d.1.geckWeightTorus (Pi.mulSingle j tUnit) ∈ FP := fun j ↦ by
+  have hroot_fix : ∀ r : Fin d.1.rank ⊕ Fin d.1.rank,
+      DynkinType.diagramRootGeneratorPerm d.diagramPerm r = r →
+      ∀ u : d.1.Closure, u ^ d.1.fieldOrder = u → rootPt r (Multiplicative.ofAdd u) ∈ FP :=
+    fun r hfr u hu ↦ by
+      rw [mem_fixedSubgroup, d.geckSteinberg_geckRootSubgroup, hfr]
+      change d.1.geckRootSubgroup r (Multiplicative.ofAdd (u ^ d.1.fieldOrder)) = _
+      rw [hu]
+  have hmem_torus : ∀ j : Fin d.1.rank, d.diagramPerm j = j →
+      d.1.geckWeightTorus (Pi.mulSingle j tUnit) ∈ FP := fun j hfj ↦ by
     refine d.geckWeightTorus_mem_fixedSubgroup_geckSteinberg _ fun r ↦ ?_
-    rw [hdiag, inv_one, Equiv.Perm.one_apply]
+    have hiff : d.diagramPerm⁻¹ r = j ↔ r = j := by
+      constructor
+      · intro h; have := congrArg d.diagramPerm h; simpa [hfj] using this
+      · intro h; subst h; exact (Equiv.Perm.inv_eq_iff_eq).mpr hfj.symm
     by_cases hr : r = j
-    · subst hr; exact Units.ext (by simpa [tUnit] using ht_q)
-    · simp [Pi.mulSingle_eq_of_ne hr]
+    · subst hr; rw [hiff.mpr rfl]; exact Units.ext (by simpa [tUnit] using ht_q)
+    · rw [Pi.mulSingle_eq_of_ne hr, Pi.mulSingle_eq_of_ne (mt hiff.mp hr), one_pow]
   have hroot_sq : ∀ r : Fin d.1.rank ⊕ Fin d.1.rank, ∀ u : d.1.Closure,
       rootPt r (Multiplicative.ofAdd u) ^ 2 = 1 := fun r u ↦ by
     rw [← map_pow, ← ofAdd_nsmul, nsmul_eq_mul, Nat.cast_ofNat, CharTwo.two_eq_zero, zero_mul,
@@ -416,9 +420,12 @@ theorem not_isPCG_geckCandidate_of_even_char_ge_four
           rw [heq_f, CharTwo.add_self_eq_zero]
         rwa [← add_one_mul] at this
       exact ht_sq_add_one_ne ((mul_eq_zero.mp hzero).elim id id)
-  have hmem_comm_pos : ∀ j : Fin d.1.rank,
-      (⟨rootPt (.inl j) (Multiplicative.ofAdd 1), hroot_fix (.inl j) 1 (one_pow _)⟩ : FP) ∈
-        commutator FP := fun j ↦ by
+  have hmem_comm_pos : ∀ j : Fin d.1.rank, ∀ hfj : d.diagramPerm j = j,
+      (⟨rootPt (.inl j) (Multiplicative.ofAdd 1),
+        hroot_fix (.inl j) (by rw [DynkinType.diagramRootGeneratorPerm_apply_inl, hfj]) 1
+          (one_pow _)⟩ : FP) ∈ commutator FP := fun j hfj ↦ by
+    have hfr : DynkinType.diagramRootGeneratorPerm d.diagramPerm (.inl j) = .inl j := by
+      rw [DynkinType.diagramRootGeneratorPerm_apply_inl, hfj]
     let u0 : d.1.Closure := (t ^ 2 + 1)⁻¹
     have hu0_fix : u0 ^ d.1.fieldOrder = u0 := by
       have hfq : d.1.fieldOrder = 2 ^ d.1.fieldExponent := by
@@ -429,10 +436,11 @@ theorem not_isPCG_geckCandidate_of_even_char_ge_four
     have hmul : t ^ 2 * u0 + u0 = 1 := by
       simp only [u0]
       rw [← add_one_mul, mul_inv_cancel₀ ht_sq_add_one_ne]
-    let hF : FP := ⟨d.1.geckWeightTorus (Pi.mulSingle j tUnit), hmem_torus j⟩
-    let wF : FP := ⟨rootPt (.inl j) (Multiplicative.ofAdd u0), hroot_fix (.inl j) u0 hu0_fix⟩
+    let hF : FP := ⟨d.1.geckWeightTorus (Pi.mulSingle j tUnit), hmem_torus j hfj⟩
+    let wF : FP :=
+      ⟨rootPt (.inl j) (Multiplicative.ofAdd u0), hroot_fix (.inl j) hfr u0 hu0_fix⟩
     have hcw : hF * wF * hF⁻¹ * wF⁻¹ =
-        ⟨rootPt (.inl j) (Multiplicative.ofAdd 1), hroot_fix (.inl j) 1 (one_pow _)⟩ := by
+        ⟨rootPt (.inl j) (Multiplicative.ofAdd 1), hroot_fix (.inl j) hfr 1 (one_pow _)⟩ := by
       apply Subtype.ext
       change d.1.geckWeightTorus (Pi.mulSingle j tUnit) *
         rootPt (.inl j) (Multiplicative.ofAdd u0) *
@@ -448,9 +456,12 @@ theorem not_isPCG_geckCandidate_of_even_char_ge_four
         rootPt (.inl j) (Multiplicative.ofAdd (t ^ 2 * u0)) at hc
       rw [hc, ← map_inv, ← map_mul, ← ofAdd_neg, CharTwo.neg_eq, ← ofAdd_add, hmul]
     exact hcw ▸ Subgroup.commutator_mem_commutator (Subgroup.mem_top hF) (Subgroup.mem_top wF)
-  have hmem_comm_neg : ∀ j : Fin d.1.rank,
-      (⟨rootPt (.inr j) (Multiplicative.ofAdd 1), hroot_fix (.inr j) 1 (one_pow _)⟩ : FP) ∈
-        commutator FP := fun j ↦ by
+  have hmem_comm_neg : ∀ j : Fin d.1.rank, ∀ hfj : d.diagramPerm j = j,
+      (⟨rootPt (.inr j) (Multiplicative.ofAdd 1),
+        hroot_fix (.inr j) (by rw [DynkinType.diagramRootGeneratorPerm_apply_inr, hfj]) 1
+          (one_pow _)⟩ : FP) ∈ commutator FP := fun j hfj ↦ by
+    have hfr : DynkinType.diagramRootGeneratorPerm d.diagramPerm (.inr j) = .inr j := by
+      rw [DynkinType.diagramRootGeneratorPerm_apply_inr, hfj]
     let u0 : d.1.Closure := ((t⁻¹) ^ 2 + 1)⁻¹
     have hu0_fix : u0 ^ d.1.fieldOrder = u0 := by
       have hfq : d.1.fieldOrder = 2 ^ d.1.fieldExponent := by
@@ -461,10 +472,11 @@ theorem not_isPCG_geckCandidate_of_even_char_ge_four
     have hmul : (t⁻¹) ^ 2 * u0 + u0 = 1 := by
       simp only [u0]
       rw [← add_one_mul, mul_inv_cancel₀ ht_inv_sq_add_one_ne]
-    let hF : FP := ⟨d.1.geckWeightTorus (Pi.mulSingle j tUnit), hmem_torus j⟩
-    let wF : FP := ⟨rootPt (.inr j) (Multiplicative.ofAdd u0), hroot_fix (.inr j) u0 hu0_fix⟩
+    let hF : FP := ⟨d.1.geckWeightTorus (Pi.mulSingle j tUnit), hmem_torus j hfj⟩
+    let wF : FP :=
+      ⟨rootPt (.inr j) (Multiplicative.ofAdd u0), hroot_fix (.inr j) hfr u0 hu0_fix⟩
     have hcw : hF * wF * hF⁻¹ * wF⁻¹ =
-        ⟨rootPt (.inr j) (Multiplicative.ofAdd 1), hroot_fix (.inr j) 1 (one_pow _)⟩ := by
+        ⟨rootPt (.inr j) (Multiplicative.ofAdd 1), hroot_fix (.inr j) hfr 1 (one_pow _)⟩ := by
       apply Subtype.ext
       change d.1.geckWeightTorus (Pi.mulSingle j tUnit) *
         rootPt (.inr j) (Multiplicative.ofAdd u0) *
@@ -497,7 +509,8 @@ theorem not_isPCG_geckCandidate_of_even_char_ge_four
         exact (d.1.coe_geckRootSubgroup r₂ (Multiplicative.ofAdd 1)).symm)
       rwa [h1, h2] at hc
   exact not_isPCG_commutator_mod_center_of_two_A2 hfin
-    (hmem_comm_pos i) (hmem_comm_neg i) (hmem_comm_pos k) (hmem_comm_neg k)
+    (hmem_comm_pos i hfix_i) (hmem_comm_neg i hfix_i)
+    (hmem_comm_pos k hfix_k) (hmem_comm_neg k hfix_k)
     (Subtype.ext (hroot_sq (.inl i) 1)) (Subtype.ext (hroot_sq (.inr i) 1))
     (Subtype.ext (hroot_sq (.inl k) 1)) (Subtype.ext (hroot_sq (.inr k) 1))
     (Subtype.ext (hroot_cube i)) (Subtype.ext (hroot_cube k))
@@ -511,6 +524,20 @@ theorem not_isPCG_geckCandidate_of_even_char_ge_four
       d.1.dynkinType_valid i k hik d.1.Closure _ _)))
     (fun h ↦ hroot_ne_opp i (congrArg Subtype.val h))
     (fun h ↦ hroot_ne_opp k (congrArg Subtype.val h))
+
+/-- **Generic even-characteristic obstruction (`q = 2^e ≥ 4`)** for
+`FixedPointCandidate d.geckSteinberg` on any untwisted `GraphTwistedIndex` having two orthogonal
+simple roots `i, k` (`A_{i, k} = 0`). -/
+theorem not_isPCG_geckCandidate_of_even_char_ge_four
+    (d : GraphTwistedIndex) (hdiag : d.diagramPerm = 1)
+    (hchar2 : d.1.characteristic = 2)
+    (he : 2 ≤ d.1.fieldExponent)
+    (i k : Fin d.1.rank)
+    (hik : d.1.dynkinType.cartanMatrix i k = 0)
+    (hfin : Finite (FixedPointCandidate d.geckSteinberg)) :
+    ¬ IsPCG (FixedPointCandidate d.geckSteinberg) :=
+  not_isPCG_geckCandidate_of_even_char_ge_four_fixed d hchar2 he i k
+    (by rw [hdiag]; rfl) (by rw [hdiag]; rfl) hik hfin
 
 private theorem not_isPCG_even_of_dynkinType_eq
     (d : GraphTwistedIndex) (hdiag : d.diagramPerm = 1)
@@ -639,6 +666,60 @@ theorem not_isPCG_E8_of_even_char_ge_four {q : PrimePower} (hv : (LieTypeIndex.E
     (GraphTwistedIndex.diagramPerm_E8 hv) hchar2 he .E8 rfl
     (0 : Fin 8) (1 : Fin 8)
     (by simp [DynkinType.cartanMatrix_E8, CartanMatrix.E])
+    hfin
+
+private lemma graphPermD_fixes_even {l : ℕ} (hl : 2 ≤ l) (j : Fin l) (hj : j.val + 2 < l) :
+    graphPermD l hl j = j :=
+  graphPermD_apply_of_ne_of_ne l hl j (by omega) (by omega)
+
+private theorem not_isPCG_even_fixed_of_dynkinType_eq
+    (d : GraphTwistedIndex)
+    (hchar2 : d.1.characteristic = 2)
+    (he : 2 ≤ d.1.fieldExponent)
+    (t : DynkinType) (ht : d.1.dynkinType = t)
+    (i k : Fin t.rank)
+    (hfix_i : d.diagramPerm (i.cast (congrArg DynkinType.rank ht).symm) =
+      i.cast (congrArg DynkinType.rank ht).symm)
+    (hfix_k : d.diagramPerm (k.cast (congrArg DynkinType.rank ht).symm) =
+      k.cast (congrArg DynkinType.rank ht).symm)
+    (hik : t.cartanMatrix i k = 0)
+    (hfin : Finite (FixedPointCandidate d.geckSteinberg)) :
+    ¬ IsPCG (FixedPointCandidate d.geckSteinberg) := by
+  have hrank : d.1.rank = t.rank := congrArg DynkinType.rank ht
+  have heq : ∀ a b : Fin t.rank,
+      d.1.dynkinType.cartanMatrix (a.cast hrank.symm) (b.cast hrank.symm) =
+        t.cartanMatrix a b := fun a b ↦ by
+    cases ht; rfl
+  exact not_isPCG_geckCandidate_of_even_char_ge_four_fixed d hchar2 he
+    (i.cast hrank.symm) (k.cast hrank.symm) hfix_i hfix_k (heq i k ▸ hik) hfin
+
+/-- **Section 5.3 (twisted `²D_l(2^e)`, `l ≥ 5`, `e ≥ 2`)**: `²D_l(2^e)` is not a power-cograph
+group. -/
+theorem not_isPCG_twistedD_of_even_char_ge_four {l : ℕ} (hl : 5 ≤ l) {q : PrimePower}
+    (hv : (LieTypeIndex.twistedD l q).Valid)
+    (hchar2 : (LieTypeIndex.twistedD l q).characteristic = 2)
+    (he : 2 ≤ (LieTypeIndex.twistedD l q).fieldExponent)
+    (hfin : Finite (FixedPointCandidate
+      (GraphTwistedIndex.geckSteinberg
+        ⟨⟨.twistedD l q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩))) :
+    ¬ IsPCG (FixedPointCandidate
+      (GraphTwistedIndex.geckSteinberg
+        ⟨⟨.twistedD l q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩)) :=
+  not_isPCG_even_fixed_of_dynkinType_eq
+    ⟨⟨.twistedD l q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩
+    hchar2 he (.D l) rfl
+    (⟨0, by omega⟩ : Fin l) (⟨2, by omega⟩ : Fin l)
+    (by
+      rw [GraphTwistedIndex.diagramPerm_twistedD hv]
+      exact graphPermD_fixes_even (by omega) ⟨0, by omega⟩ (show 0 + 2 < l by omega))
+    (by
+      rw [GraphTwistedIndex.diagramPerm_twistedD hv]
+      exact graphPermD_fixes_even (by omega) ⟨2, by omega⟩ (show 2 + 2 < l by omega))
+    (by
+      rw [DynkinType.cartanMatrix_D]; unfold CartanMatrix.D; rw [Matrix.of_apply]; dsimp only
+      rw [ite_eq_right (fun h ↦ by cases h),
+          ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+          ite_eq_right (by omega), ite_eq_right (by omega)])
     hfin
 
 end Papers.arxiv_2106_14217
