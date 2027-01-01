@@ -123,8 +123,8 @@ All declarations are in the namespace `Papers.arxiv_2106_14217`.
 | Observation 5.8 (`M₁₁`) | `obs_5_8` |
 | §5.4 (`M₂₂`, `HS`, `M₁₂`, `M₂₃`, `M₂₄`, `J₁`, `J₂`, `McL`, `Co₃`, `Fi₂₂`) | `not_isPCG_M22`, `not_isPCG_HS`, `not_isPCG_M12`, `not_isPCG_M23`, `not_isPCG_M24`, `not_isPCG_J1`, `not_isPCG_J2`, `not_isPCG_McL`, `not_isPCG_Co3`, `not_isPCG_Fi22` |
 | §5.4 (`M`, `B`, `Fi₂₃`, `Fi₂₄'` via Coxeter trees, part of Theorem 5.9) | `not_isPCG_Monster_of_not_comm`, `not_isPCG_BabyMonster_of_not_comm`, `not_isPCG_Fi23_of_not_comm`, `not_isPCG_Fi24Prime_of_not_comm` |
-| Theorem 5.4 (`Sz(q)` structure & `q - 1` necessity, partial) | `suzuki_four_coprime`, `suzuki_card`, `isPrimePowOrSemiprime_sub_one_of_isPCG_suzukiGroup`, `centralizer_unipotent_le_unipotentSubgroupOf`, `centralizer_torus_eq_torusRange` |
-| §§5.2–5.3 & Theorem 5.7 (odd-char untwisted rank-`≥ 2` Lie-type families) | `not_isPCG_geckCandidate_of_odd_char` |
+| Theorem 5.4 (`Sz(q)` structure & `q - 1` necessity, partial) | `suzuki_four_coprime`, `suzuki_card`, `orderOf_unipotent_eq_two_or_four`, `isPrimePowOrSemiprime_sub_one_of_isPCG_suzukiGroup`, `isPrimePowOrSemiprime_sub_one_of_isPCG_suzukiLieGroup`, `centralizer_unipotent_le_unipotentSubgroupOf`, `centralizer_torus_eq_torusRange` |
+| §§5.2–5.3 & Theorem 5.7 (odd-char untwisted rank-`≥ 2` Lie-type families) | `not_isPCG_geckCandidate_of_odd_char`, `not_isPCG_G2_of_odd_char`, `not_isPCG_F4_of_odd_char`, `not_isPCG_E6_of_odd_char`, `not_isPCG_E7_of_odd_char`, `not_isPCG_E8_of_odd_char`, `not_isPCG_B_of_odd_char`, `not_isPCG_D_of_odd_char` |
 
 Non-vacuity witnesses for the custom predicates and headline hypotheses are in
 `Papers/arxiv_2106_14217/NonVacuity.lean`.

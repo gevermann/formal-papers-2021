@@ -130,7 +130,31 @@ status:
     - declaration: "Papers.arxiv_2106_14217.isPrimePowOrSemiprime_sub_one_of_isPCG_suzukiGroup"
       file: "Papers/arxiv_2106_14217/Suzuki.lean"
       sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.isPrimePowOrSemiprime_sub_one_of_isPCG_suzukiLieGroup"
+      file: "Papers/arxiv_2106_14217/Suzuki.lean"
+      sorry_count: 0
     - declaration: "Papers.arxiv_2106_14217.not_isPCG_geckCandidate_of_odd_char"
+      file: "Papers/arxiv_2106_14217/LieTypeOdd.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_G2_of_odd_char"
+      file: "Papers/arxiv_2106_14217/LieTypeOdd.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_F4_of_odd_char"
+      file: "Papers/arxiv_2106_14217/LieTypeOdd.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_E6_of_odd_char"
+      file: "Papers/arxiv_2106_14217/LieTypeOdd.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_E7_of_odd_char"
+      file: "Papers/arxiv_2106_14217/LieTypeOdd.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_E8_of_odd_char"
+      file: "Papers/arxiv_2106_14217/LieTypeOdd.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_B_of_odd_char"
+      file: "Papers/arxiv_2106_14217/LieTypeOdd.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_D_of_odd_char"
       file: "Papers/arxiv_2106_14217/LieTypeOdd.lean"
       sorry_count: 0
     - declaration: "Papers.arxiv_2106_14217.not_isPCG_J1"

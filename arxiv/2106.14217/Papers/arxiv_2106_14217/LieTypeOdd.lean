@@ -345,4 +345,173 @@ theorem not_isPCG_geckCandidate_of_odd_char
     (fun h ↦ hx_not_comm_z (congrArg Subtype.val h))
     (fun h ↦ hy_not_comm_y' (congrArg Subtype.val h))
 
+private theorem not_isPCG_of_dynkinType_eq
+    (d : GraphTwistedIndex) (hdiag : d.diagramPerm = 1)
+    (hp_odd : Odd d.1.characteristic)
+    (t : DynkinType) (ht : d.1.dynkinType = t)
+    (i k : Fin t.rank)
+    (hik : Odd (t.cartanMatrix i k))
+    (hki : Odd (t.cartanMatrix k i))
+    (hfin : Finite (FixedPointCandidate d.geckSteinberg)) :
+    ¬ IsPCG (FixedPointCandidate d.geckSteinberg) := by
+  have hrank : d.1.rank = t.rank := congrArg DynkinType.rank ht
+  have heq : ∀ a b : Fin t.rank,
+      d.1.dynkinType.cartanMatrix (a.cast hrank.symm) (b.cast hrank.symm) =
+        t.cartanMatrix a b := fun a b ↦ by
+    cases ht; rfl
+  exact not_isPCG_geckCandidate_of_odd_char d hdiag hp_odd
+    (i.cast hrank.symm) (k.cast hrank.symm)
+    (heq i k ▸ hik) (heq k i ▸ hki) hfin
+
+/-- **Theorem 5.7 (odd `q`)**: for every odd prime power `q`, `G₂(q)` (`FixedPointCandidate
+d.geckSteinberg`) is not a power-cograph group. -/
+theorem not_isPCG_G2_of_odd_char {q : PrimePower} (hv : (LieTypeIndex.G2 q).Valid)
+    (hp_odd : Odd (LieTypeIndex.G2 q).characteristic)
+    (hfin : Finite (FixedPointCandidate
+      (GraphTwistedIndex.geckSteinberg
+        ⟨⟨.G2 q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩))) :
+    ¬ IsPCG (FixedPointCandidate
+      (GraphTwistedIndex.geckSteinberg
+        ⟨⟨.G2 q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩)) :=
+  not_isPCG_of_dynkinType_eq
+    ⟨⟨.G2 q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩
+    (GraphTwistedIndex.diagramPerm_G2 hv) hp_odd .G2 rfl
+    (0 : Fin 2) (1 : Fin 2)
+    (by simp [DynkinType.cartanMatrix_G2, CartanMatrix.G₂])
+    (by simp only [Fin.isValue, DynkinType.cartanMatrix_G2, Matrix.transpose_apply, CartanMatrix.G₂,
+      Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]; decide)
+    hfin
+
+/-- **Section 5.3 (odd `q`)**: for every odd prime power `q`, `F₄(q)` is not a power-cograph
+group. -/
+theorem not_isPCG_F4_of_odd_char {q : PrimePower} (hv : (LieTypeIndex.F4 q).Valid)
+    (hp_odd : Odd (LieTypeIndex.F4 q).characteristic)
+    (hfin : Finite (FixedPointCandidate
+      (GraphTwistedIndex.geckSteinberg
+        ⟨⟨.F4 q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩))) :
+    ¬ IsPCG (FixedPointCandidate
+      (GraphTwistedIndex.geckSteinberg
+        ⟨⟨.F4 q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩)) :=
+  not_isPCG_of_dynkinType_eq
+    ⟨⟨.F4 q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩
+    (GraphTwistedIndex.diagramPerm_F4 hv) hp_odd .F4 rfl
+    (0 : Fin 4) (1 : Fin 4)
+    (by simp [DynkinType.cartanMatrix_F4, CartanMatrix.F₄])
+    (by simp [DynkinType.cartanMatrix_F4, CartanMatrix.F₄])
+    hfin
+
+/-- **Section 5.3 (odd `q`)**: for every odd prime power `q`, `E₆(q)` is not a power-cograph
+group. -/
+theorem not_isPCG_E6_of_odd_char {q : PrimePower} (hv : (LieTypeIndex.E6 q).Valid)
+    (hp_odd : Odd (LieTypeIndex.E6 q).characteristic)
+    (hfin : Finite (FixedPointCandidate
+      (GraphTwistedIndex.geckSteinberg
+        ⟨⟨.E6 q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩))) :
+    ¬ IsPCG (FixedPointCandidate
+      (GraphTwistedIndex.geckSteinberg
+        ⟨⟨.E6 q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩)) :=
+  not_isPCG_of_dynkinType_eq
+    ⟨⟨.E6 q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩
+    (GraphTwistedIndex.diagramPerm_E6 hv) hp_odd .E6 rfl
+    (0 : Fin 6) (2 : Fin 6)
+    (by simp [DynkinType.cartanMatrix_E6, CartanMatrix.E])
+    (by simp [DynkinType.cartanMatrix_E6, CartanMatrix.E])
+    hfin
+
+/-- **Section 5.3 (odd `q`)**: for every odd prime power `q`, `E₇(q)` is not a power-cograph
+group. -/
+theorem not_isPCG_E7_of_odd_char {q : PrimePower} (hv : (LieTypeIndex.E7 q).Valid)
+    (hp_odd : Odd (LieTypeIndex.E7 q).characteristic)
+    (hfin : Finite (FixedPointCandidate
+      (GraphTwistedIndex.geckSteinberg
+        ⟨⟨.E7 q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩))) :
+    ¬ IsPCG (FixedPointCandidate
+      (GraphTwistedIndex.geckSteinberg
+        ⟨⟨.E7 q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩)) :=
+  not_isPCG_of_dynkinType_eq
+    ⟨⟨.E7 q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩
+    (GraphTwistedIndex.diagramPerm_E7 hv) hp_odd .E7 rfl
+    (0 : Fin 7) (2 : Fin 7)
+    (by simp [DynkinType.cartanMatrix_E7, CartanMatrix.E])
+    (by simp [DynkinType.cartanMatrix_E7, CartanMatrix.E])
+    hfin
+
+/-- **Section 5.3 (odd `q`)**: for every odd prime power `q`, `E₈(q)` is not a power-cograph
+group. -/
+theorem not_isPCG_E8_of_odd_char {q : PrimePower} (hv : (LieTypeIndex.E8 q).Valid)
+    (hp_odd : Odd (LieTypeIndex.E8 q).characteristic)
+    (hfin : Finite (FixedPointCandidate
+      (GraphTwistedIndex.geckSteinberg
+        ⟨⟨.E8 q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩))) :
+    ¬ IsPCG (FixedPointCandidate
+      (GraphTwistedIndex.geckSteinberg
+        ⟨⟨.E8 q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩)) :=
+  not_isPCG_of_dynkinType_eq
+    ⟨⟨.E8 q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩
+    (GraphTwistedIndex.diagramPerm_E8 hv) hp_odd .E8 rfl
+    (0 : Fin 8) (2 : Fin 8)
+    (by simp [DynkinType.cartanMatrix_E8, CartanMatrix.E])
+    (by simp [DynkinType.cartanMatrix_E8, CartanMatrix.E])
+    hfin
+
+/-- **Section 5.3 (odd `q`)**: for `l ≥ 3` and every odd prime power `q`, `B_l(q)` is not a
+power-cograph group. -/
+theorem not_isPCG_B_of_odd_char {l : ℕ} (hl : 3 ≤ l) {q : PrimePower}
+    (hv : (LieTypeIndex.B l q).Valid) (hp_odd : Odd (LieTypeIndex.B l q).characteristic)
+    (hfin : Finite (FixedPointCandidate
+      (GraphTwistedIndex.geckSteinberg
+        ⟨⟨.B l q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩))) :
+    ¬ IsPCG (FixedPointCandidate
+      (GraphTwistedIndex.geckSteinberg
+        ⟨⟨.B l q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩)) :=
+  not_isPCG_of_dynkinType_eq
+    ⟨⟨.B l q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩
+    (GraphTwistedIndex.diagramPerm_B hv) hp_odd (.B l) rfl
+    (⟨0, by omega⟩ : Fin l) (⟨1, by omega⟩ : Fin l)
+    (by
+      rw [DynkinType.cartanMatrix_B]
+      have h : CartanMatrix.B l ⟨0, by omega⟩ ⟨1, by omega⟩ = -1 := by
+        unfold CartanMatrix.B; rw [Matrix.of_apply]; dsimp only
+        rw [ite_eq_right (fun h ↦ by cases h),
+            ite_eq_left (by omega), ite_eq_right (by omega)]
+      rw [h]; decide)
+    (by
+      rw [DynkinType.cartanMatrix_B]
+      have h : CartanMatrix.B l ⟨1, by omega⟩ ⟨0, by omega⟩ = -1 := by
+        unfold CartanMatrix.B; rw [Matrix.of_apply]; dsimp only
+        rw [ite_eq_right (fun h ↦ by cases h),
+            ite_eq_right (by omega), ite_eq_left (by omega)]
+      rw [h]; decide)
+    hfin
+
+/-- **Section 5.3 (odd `q`)**: for `l ≥ 4` and every odd prime power `q`, `D_l(q)` is not a
+power-cograph group. -/
+theorem not_isPCG_D_of_odd_char {l : ℕ} (hl : 4 ≤ l) {q : PrimePower}
+    (hv : (LieTypeIndex.D l q).Valid) (hp_odd : Odd (LieTypeIndex.D l q).characteristic)
+    (hfin : Finite (FixedPointCandidate
+      (GraphTwistedIndex.geckSteinberg
+        ⟨⟨.D l q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩))) :
+    ¬ IsPCG (FixedPointCandidate
+      (GraphTwistedIndex.geckSteinberg
+        ⟨⟨.D l q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩)) :=
+  not_isPCG_of_dynkinType_eq
+    ⟨⟨.D l q, hv⟩, by simp [LieTypeIndex.usesHalfFrobenius_iff]⟩
+    (GraphTwistedIndex.diagramPerm_D hv) hp_odd (.D l) rfl
+    (⟨0, by omega⟩ : Fin l) (⟨1, by omega⟩ : Fin l)
+    (by
+      rw [DynkinType.cartanMatrix_D]
+      have h : CartanMatrix.D l ⟨0, by omega⟩ ⟨1, by omega⟩ = -1 := by
+        unfold CartanMatrix.D; rw [Matrix.of_apply]; dsimp only
+        rw [ite_eq_right (fun h ↦ by cases h),
+            ite_eq_right (by omega), ite_eq_left (by omega)]
+      rw [h]; decide)
+    (by
+      rw [DynkinType.cartanMatrix_D]
+      have h : CartanMatrix.D l ⟨1, by omega⟩ ⟨0, by omega⟩ = -1 := by
+        unfold CartanMatrix.D; rw [Matrix.of_apply]; dsimp only
+        rw [ite_eq_right (fun h ↦ by cases h),
+            ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
+      rw [h]; decide)
+    hfin
+
 end Papers.arxiv_2106_14217

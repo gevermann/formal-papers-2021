@@ -14,6 +14,7 @@ module
 public import Papers.arxiv_2106_14217.Basic
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Suzuki.Generated
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Suzuki.Torus
+public import TauCeti.GroupTheory.SpecificGroups.CFSG.Suzuki.Candidate
 
 import Papers.arxiv_2106_14217.Minimal
 import Mathlib.FieldTheory.Finite.Basic
@@ -692,6 +693,65 @@ theorem centralizer_torus_eq_torusRange (hm : 1 ≤ m)
     exact ⟨μ, Subtype.ext (by simp [hg_eq, ha0, hb0, torusHom])⟩
   · rintro ⟨μ, rfl⟩
     exact Subgroup.mem_centralizer_singleton_iff.mpr ((Commute.all μ κ).map (torusHom m))
+
+/-- Every unipotent element `u(a, b)` satisfies `u(a, b)^2 = u(0, a * a^(2^(m+1)))`. -/
+lemma unipotent_sq (a b : GaloisField 2 (2 * m + 1)) :
+    unipotent m a b ^ 2 = unipotent m 0 (a * a ^ 2 ^ (m + 1)) := by
+  rw [sq, unipotent_mul_unipotent, CharTwo.add_self_eq_zero, CharTwo.add_self_eq_zero, zero_add]
+
+/-- Every unipotent element `u(a, b)` has fourth power `1`. -/
+lemma unipotent_pow_four (a b : GaloisField 2 (2 * m + 1)) :
+    unipotent m a b ^ 4 = 1 := by
+  have h4 : unipotent m a b ^ 4 = (unipotent m a b ^ 2) ^ 2 := by rw [← pow_mul]
+  rw [h4, unipotent_sq, unipotent_sq]
+  simp [unipotent_zero_zero]
+
+/-- Every non-identity element of the unipotent subgroup `U` has order `2` (if `a = 0`) or `4`
+(if `a ≠ 0`). -/
+lemma orderOf_unipotent_eq_two_or_four (a b : GaloisField 2 (2 * m + 1)) (hne : a ≠ 0 ∨ b ≠ 0) :
+    orderOf (unipotent m a b) = 2 ∨ orderOf (unipotent m a b) = 4 := by
+  by_cases ha : a = 0
+  · left
+    have hb : b ≠ 0 := hne.resolve_left (not_not.mpr ha)
+    have h2 : unipotent m a b ^ 2 = 1 := by simp [unipotent_sq, ha, unipotent_zero_zero]
+    have h1 : unipotent m a b ≠ 1 := fun h ↦ by
+      have := (unipotent_inj (n := m)).mp (h.trans (unipotent_zero_zero (n := m)).symm)
+      exact hb this.2
+    exact orderOf_eq_prime h2 h1
+  · right
+    have h4 : unipotent m a b ^ 4 = 1 := unipotent_pow_four m a b
+    have h2ne : unipotent m a b ^ 2 ≠ 1 := fun h ↦ by
+      rw [unipotent_sq, ← unipotent_zero_zero, unipotent_inj] at h
+      have hmul := h.2
+      rcases mul_eq_zero.mp hmul with h1 | h1
+      · exact ha h1
+      · exact ha (eq_zero_of_pow_eq_zero h1)
+    have hdvd : orderOf (unipotent m a b) ∣ 4 := orderOf_dvd_of_pow_eq_one h4
+    have hne1 : orderOf (unipotent m a b) ≠ 1 := fun h1 ↦
+      h2ne (by rw [orderOf_eq_one_iff.mp h1, one_pow])
+    have hne2 : orderOf (unipotent m a b) ≠ 2 := fun h2 ↦ by
+      have hpo : unipotent m a b ^ orderOf (unipotent m a b) = 1 := pow_orderOf_eq_one _
+      rw [h2] at hpo
+      exact h2ne hpo
+    have hle : orderOf (unipotent m a b) ≤ 4 := Nat.le_of_dvd (by decide) hdvd
+    interval_cases h : orderOf (unipotent m a b)
+    · exact absurd hdvd (by decide)
+    · exact absurd rfl hne1
+    · exact absurd rfl hne2
+    · exact absurd hdvd (by decide)
+    · rfl
+
+/-- **Theorem 5.4 (`Sz(q)`, `q - 1` factor on `SuzukiLieIndex.Group`)**: transported across
+`TauCeti.SuzukiLieIndex.groupEquivSuzukiGroup`. -/
+theorem isPrimePowOrSemiprime_sub_one_of_isPCG_suzukiLieGroup
+    (hm : 1 ≤ m)
+    (hvalid : (LieTypeIndex.suzuki m).Valid)
+    (hPCG : IsPCG (SuzukiLieIndex.of m hvalid).Group) :
+    (2 ^ (2 * m + 1) - 1).IsPrimePowOrSemiprime := by
+  let _ := hm
+  let e := SuzukiLieIndex.groupEquivSuzukiGroup m hvalid
+  exact isPrimePowOrSemiprime_sub_one_of_isPCG_suzukiGroup m
+    (hPCG.of_injective e.symm.toMonoidHom e.symm.injective)
 
 end Structure
 
