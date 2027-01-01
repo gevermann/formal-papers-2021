@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2106.14217"
-  description: "Partial Lean 4 formalization of Cameron, Manna, Mehatari, On finite groups whose power graph is a cograph (arXiv:2106.14217v3) under standard Lean axioms: nilpotent and EPPO groups (Theorems 1.1–1.2), direct products (Theorem 2.1), minimal non-cograph witnesses (Theorem 3.1, Remark 3.2, Corollary 3.3), solvable/dihedral/symmetric examples (Theorems 4.1–4.4, Example 4.5, Example 4.6 counterexample), alternating, PSL(2, q), PSL(3, 4), PSU(3, q), SL(3, q), PSp(4, q), higher-rank classical families (Theorems 5.1–5.3, 5.5-forward, 5.6, §§5.1–5.3), and concrete sporadic groups (Observation 5.8 M₁₁, plus M₂₂ and HS)."
+  description: "Partial Lean 4 formalization of Cameron, Manna, Mehatari, On finite groups whose power graph is a cograph (arXiv:2106.14217v3) under standard Lean axioms: nilpotent and EPPO groups (Theorems 1.1–1.2), direct products (Theorem 2.1), minimal non-cograph witnesses (Theorem 3.1, Remark 3.2, Corollary 3.3), solvable/dihedral/symmetric examples (Theorems 4.1–4.4, Example 4.5, Example 4.6 counterexample), alternating, PSL(2, q), PSL(3, 4), PSU(3, q), SL(3, q), PSp(4, q), higher-rank classical families (Theorems 5.1–5.3, 5.5-forward, 5.6, §§5.1–5.3), Suzuki group structure and q-1 factor (Theorem 5.4 partial), odd-characteristic untwisted Lie-type families of rank ≥ 2 (B_l, D_l, F_4, E_6, E_7, E_8, G_2; Theorem 5.7 odd q), and 15 of 26 sporadic simple groups (M₁₁, M₁₂, M₂₂, M₂₃, M₂₄, J₁, J₂, HS, McL, Co₃, Fi₂₂ on permutation models, plus M, B, Fi₂₃, Fi₂₄' on Coxeter-quotient presentations)."
   authors:
     - "Formal Papers Contributor"
   license: "Apache-2.0"
@@ -126,6 +126,48 @@ status:
       sorry_count: 0
     - declaration: "Papers.arxiv_2106_14217.obs_5_8"
       file: "Papers/arxiv_2106_14217/Sporadic.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.isPrimePowOrSemiprime_sub_one_of_isPCG_suzukiGroup"
+      file: "Papers/arxiv_2106_14217/Suzuki.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_geckCandidate_of_odd_char"
+      file: "Papers/arxiv_2106_14217/LieTypeOdd.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_J1"
+      file: "Papers/arxiv_2106_14217/J1.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_M12"
+      file: "Papers/arxiv_2106_14217/SporadicMore.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_M23"
+      file: "Papers/arxiv_2106_14217/SporadicMore.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_M24"
+      file: "Papers/arxiv_2106_14217/SporadicMore.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_J2"
+      file: "Papers/arxiv_2106_14217/SporadicMore.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_McL"
+      file: "Papers/arxiv_2106_14217/SporadicMore.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_Co3"
+      file: "Papers/arxiv_2106_14217/SporadicMore.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_Fi22"
+      file: "Papers/arxiv_2106_14217/SporadicMore.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_Monster_of_not_comm"
+      file: "Papers/arxiv_2106_14217/SporadicCoxeter.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_BabyMonster_of_not_comm"
+      file: "Papers/arxiv_2106_14217/SporadicCoxeter.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_Fi23_of_not_comm"
+      file: "Papers/arxiv_2106_14217/SporadicCoxeter.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_Fi24Prime_of_not_comm"
+      file: "Papers/arxiv_2106_14217/SporadicCoxeter.lean"
       sorry_count: 0
 
 fidelity:

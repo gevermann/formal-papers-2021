@@ -359,6 +359,14 @@ theorem not_isPCG_of_four_six_eq [Finite G] {a b : G} (ha : orderOf a = 4) (hb :
     ⟨Nat.prime_two, Nat.prime_three, Nat.prime_two, by decide, ha, hb, hab,
       fun h ↦ absurd h (by decide)⟩
 
+/-- **The 6-10 test** (`thm_3_1` with `p = 2`, `q = 5`, `r = 3`). If `G` has elements `a` of order
+`6` and `b` of order `10` with `a^3 = b^5`, then `P(G)` is not a cograph. -/
+theorem not_isPCG_of_six_ten_eq [Finite G] {a b : G} (ha : orderOf a = 6) (hb : orderOf b = 10)
+    (hab : a ^ 3 = b ^ 5) : ¬IsPCG G :=
+  IsCographWitness.not_isPCG (g := a) (h := b) (p := 2) (q := 5) (r := 3)
+    ⟨Nat.prime_two, by decide, Nat.prime_three, by decide, ha, hb, hab,
+      fun h ↦ absurd h (by decide)⟩
+
 /-- **The 4-6 test** (`main.tex:382–389`). If `G` has elements `a` of order `4` and `b` of order
 `6` such that `a^2` and `b^3` are conjugate, then `P(G)` is not a cograph. -/
 theorem not_isPCG_of_four_six [Finite G] {a b : G} (ha : orderOf a = 4) (hb : orderOf b = 6)

@@ -26,7 +26,12 @@ has no induced path on four vertices. The formalization covers:
   (Theorem 5.3), `PSL(3, 4)` (§5.2), `SL(3, q)` central quotients (Theorem 5.5 forward),
   `PSp(4, F)` (Theorem 5.6), higher-rank classical families `PSU(r + 1, q)` for `r ≥ 3`
   (including `PSU(4, q)` and `PSU(5, q)`), `PSp(2m, F)` for `m ≥ 2`, and `PSL(n, F)` for `n ≥ 4`
-  (§§5.2–5.3), Observation 5.8 (`M₁₁`), and concrete sporadic witnesses (`M₂₂`, `HS`, §5.4).
+  (§§5.2–5.3), Suzuki group structure and the `q - 1` necessity condition (Theorem 5.4 partial),
+  a uniform odd-characteristic obstruction for untwisted Lie-type families of rank `≥ 2`
+  (`B_l`, `D_l`, `F_4`, `E_6`, `E_7`, `E_8`, and `G_2`; Theorem 5.7 odd `q`), Observation 5.8
+  (`M₁₁`), and 14 additional sporadic groups (`M₁₂`, `M₂₂`, `M₂₃`, `M₂₄`, `J₁`, `J₂`, `HS`, `McL`,
+  `Co₃`, `Fi₂₂` on `TauCeti`'s permutation models; `M`, `B`, `Fi₂₃`, `Fi₂₄'` on Coxeter-quotient
+  presentations).
 
 ## Source & Attribution
 
@@ -60,12 +65,17 @@ Remaining out of scope:
 
 - full assembly of **Theorem 1.3** (the paper's complete classification of finite non-abelian
   simple power-cograph groups, which relies on CFSG);
-- **Theorem 5.4** (`Sz(2^{2m+1})`, which requires Suzuki's maximal-cyclic subgroup classification)
-  and the Ree groups `²G₂(3^{2m+1})` (§5.1);
-- **Theorem 5.7** (`G₂(q)`) and the remaining exceptional and higher-rank orthogonal Lie-type
-  families (`²F₄(2^{2m+1})`, `³D₄(q)`, `PΩ^±`, `F₄`, `E₆`, `²E₆`, `E₇`, `E₈`) in §§5.2–5.3;
-- the remaining 23 sporadic simple groups in **Theorem 5.9** beyond `M₁₁`, `M₂₂`, and `HS`
-  (currently formalized on `TauCeti`'s verified permutation models);
+- **Theorem 5.4** (`Sz(2^{2m+1})`): structural properties (`suzuki_four_coprime`, `suzuki_card`,
+  `centralizer_unipotent_le_unipotentSubgroupOf`, `centralizer_torus_eq_torusRange`) and the
+  `q - 1` factor (`isPrimePowOrSemiprime_sub_one_of_isPCG_suzukiGroup`) are proved; the cyclic
+  subgroups of orders `q ± √(2q) + 1` and the sufficiency direction remain out of scope;
+- the Ree groups `²G₂(3^{2m+1})` (§5.1), `²F₄(2^{2m+1})`, Tits group `²F₄(2)'`, `³D₄(q)`,
+  twisted `²D_l`, `²E₆`, and characteristic-`2` cases of **Theorem 5.7** (`G₂(2^k)`) and
+  `F₄, E₆, E₇, E₈, D_l, B_l` (the odd-characteristic untwisted rank-`≥ 2` families are covered
+  uniformly by `not_isPCG_geckCandidate_of_odd_char`);
+- the remaining 11 sporadic simple groups in **Theorem 5.9** (`Co₁`, `Co₂`, `He`, `HN`, `J₃`,
+  `J₄`, `Ly`, `O'N`, `Ru`, `Suz`, `Th`), which currently have raw transcribed presentations only
+  in `TauCeti` with no permutation models or subgroup-embedding theorems;
 - the brief general solvable-group remarks in §4.1 (note that Problem 1.4 in §1 is an open
   question posed in the paper, not a theorem).
 
@@ -111,7 +121,10 @@ All declarations are in the namespace `Papers.arxiv_2106_14217`.
 | §§5.2–5.3 (`PSU(r + 1, q)` for `r ≥ 3`, incl. `PSU(4, q)`, `PSU(5, q)`) | `not_isPCG_psu_of_three_le`, `not_isPCG_psu4`, `not_isPCG_psu5` |
 | §5.3 (`PSp(2m, F)` for `m ≥ 2` and `PSL(n, F)` for `n ≥ 4`) | `not_isPCG_psp_of_two_le`, `not_isPCG_psl_of_four_le` |
 | Observation 5.8 (`M₁₁`) | `obs_5_8` |
-| §5.4 (`M₂₂` and `HS`, part of Theorem 5.9) | `not_isPCG_M22`, `not_isPCG_HS` |
+| §5.4 (`M₂₂`, `HS`, `M₁₂`, `M₂₃`, `M₂₄`, `J₁`, `J₂`, `McL`, `Co₃`, `Fi₂₂`) | `not_isPCG_M22`, `not_isPCG_HS`, `not_isPCG_M12`, `not_isPCG_M23`, `not_isPCG_M24`, `not_isPCG_J1`, `not_isPCG_J2`, `not_isPCG_McL`, `not_isPCG_Co3`, `not_isPCG_Fi22` |
+| §5.4 (`M`, `B`, `Fi₂₃`, `Fi₂₄'` via Coxeter trees, part of Theorem 5.9) | `not_isPCG_Monster_of_not_comm`, `not_isPCG_BabyMonster_of_not_comm`, `not_isPCG_Fi23_of_not_comm`, `not_isPCG_Fi24Prime_of_not_comm` |
+| Theorem 5.4 (`Sz(q)` structure & `q - 1` necessity, partial) | `suzuki_four_coprime`, `suzuki_card`, `isPrimePowOrSemiprime_sub_one_of_isPCG_suzukiGroup`, `centralizer_unipotent_le_unipotentSubgroupOf`, `centralizer_torus_eq_torusRange` |
+| §§5.2–5.3 & Theorem 5.7 (odd-char untwisted rank-`≥ 2` Lie-type families) | `not_isPCG_geckCandidate_of_odd_char` |
 
 Non-vacuity witnesses for the custom predicates and headline hypotheses are in
 `Papers/arxiv_2106_14217/NonVacuity.lean`.
