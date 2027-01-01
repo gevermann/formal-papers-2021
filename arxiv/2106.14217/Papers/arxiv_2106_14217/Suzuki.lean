@@ -237,6 +237,11 @@ theorem torus_injective : Function.Injective (torus m) := by
 noncomputable def torusHom : (GaloisField 2 (2 * m + 1))ˣ →* TauCeti.suzukiGroup m :=
   (torus m).codRestrict (TauCeti.suzukiGroup m) (torus_mem_suzukiGroup m)
 
+@[simp]
+lemma torusHom_val (κ : (GaloisField 2 (2 * m + 1))ˣ) :
+    (torusHom m κ).val = torus m κ := by
+  simp [torusHom]
+
 theorem torusHom_injective : Function.Injective (torusHom m) := by
   intro κ₁ κ₂ h
   exact torus_injective m (congrArg Subtype.val h)

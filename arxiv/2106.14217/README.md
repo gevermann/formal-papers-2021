@@ -26,7 +26,7 @@ has no induced path on four vertices. The formalization covers:
   (Theorem 5.3), `PSL(3, 4)` (§5.2), `SL(3, q)` central quotients (Theorem 5.5 forward),
   `PSp(4, F)` (Theorem 5.6), higher-rank classical families `PSU(r + 1, q)` for `r ≥ 3`
   (including `PSU(4, q)` and `PSU(5, q)`), `PSp(2m, F)` for `m ≥ 2`, and `PSL(n, F)` for `n ≥ 4`
-  (§§5.2–5.3), Suzuki group structure and the `q - 1` necessity condition (Theorem 5.4 partial),
+  (§§5.2–5.3), Suzuki groups `Sz(2^{2m+1})` (full Theorem 5.4 characterization, both directions),
   a uniform odd-characteristic obstruction for untwisted Lie-type families of rank `≥ 2`
   (`B_l`, `D_l`, `F_4`, `E_6`, `E_7`, `E_8`, and `G_2`; Theorem 5.7 odd `q`), Observation 5.8
   (`M₁₁`), and 14 additional sporadic groups (`M₁₂`, `M₂₂`, `M₂₃`, `M₂₄`, `J₁`, `J₂`, `HS`, `McL`,
@@ -65,10 +65,6 @@ Remaining out of scope:
 
 - full assembly of **Theorem 1.3** (the paper's complete classification of finite non-abelian
   simple power-cograph groups, which relies on CFSG);
-- **Theorem 5.4** (`Sz(2^{2m+1})`): structural properties (`suzuki_four_coprime`, `suzuki_card`,
-  `centralizer_unipotent_le_unipotentSubgroupOf`, `centralizer_torus_eq_torusRange`) and the
-  `q - 1` factor (`isPrimePowOrSemiprime_sub_one_of_isPCG_suzukiGroup`) are proved; the cyclic
-  subgroups of orders `q ± √(2q) + 1` and the sufficiency direction remain out of scope;
 - the Ree groups `²G₂(3^{2m+1})` (§5.1), `²F₄(2^{2m+1})`, Tits group `²F₄(2)'`, `³D₄(q)`,
   `²E₆(2^e)`, `²D₄(2^e)`, `G₂(2^k)` (Theorem 5.7 even `q`), and the `q = 2` cases of
   `B_l, D_l, ²D_l, F₄, E₆, E₇, E₈` (odd-characteristic untwisted rank-`≥ 2` families plus twisted
@@ -124,7 +120,7 @@ All declarations are in the namespace `Papers.arxiv_2106_14217`.
 | Observation 5.8 (`M₁₁`) | `obs_5_8` |
 | §5.4 (`M₂₂`, `HS`, `M₁₂`, `M₂₃`, `M₂₄`, `J₁`, `J₂`, `McL`, `Co₃`, `Fi₂₂`) | `not_isPCG_M22`, `not_isPCG_HS`, `not_isPCG_M12`, `not_isPCG_M23`, `not_isPCG_M24`, `not_isPCG_J1`, `not_isPCG_J2`, `not_isPCG_McL`, `not_isPCG_Co3`, `not_isPCG_Fi22` |
 | §5.4 (`M`, `B`, `Fi₂₃`, `Fi₂₄'` via Coxeter trees, part of Theorem 5.9) | `not_isPCG_Monster_of_not_comm`, `not_isPCG_BabyMonster_of_not_comm`, `not_isPCG_Fi23_of_not_comm`, `not_isPCG_Fi24Prime_of_not_comm` |
-| Theorem 5.4 (`Sz(q)` structure & `q - 1` necessity, partial) | `suzuki_four_coprime`, `suzuki_card`, `orderOf_unipotent_eq_two_or_four`, `isPrimePowOrSemiprime_sub_one_of_isPCG_suzukiGroup`, `isPrimePowOrSemiprime_sub_one_of_isPCG_suzukiLieGroup`, `centralizer_unipotent_le_unipotentSubgroupOf`, `centralizer_torus_eq_torusRange` |
+| Theorem 5.4 (`Sz(2^{2m+1})`, full iff on both models) | `isPCG_suzukiGroup_iff`, `isPCG_suzukiLieGroup_iff`, `isPCG_suzukiGroup_only_if`, `isPCG_suzukiGroup_if`, `exists_orderOf_eq_suzuki_plus`, `exists_orderOf_eq_suzuki_minus`, `suzuki_four_coprime`, `suzuki_card`, `orderOf_unipotent_eq_two_or_four`, `isPrimePowOrSemiprime_sub_one_of_isPCG_suzukiGroup`, `isPrimePowOrSemiprime_sub_one_of_isPCG_suzukiLieGroup`, `centralizer_unipotent_le_unipotentSubgroupOf`, `centralizer_torus_eq_torusRange` |
 | §§5.2–5.3 & Theorem 5.7 (odd-char rank-`≥ 2` Lie-type families, incl. `²D_l`, `²E₆`) | `not_isPCG_geckCandidate_of_odd_char_fixed`, `not_isPCG_geckCandidate_of_odd_char`, `not_isPCG_G2_of_odd_char`, `not_isPCG_F4_of_odd_char`, `not_isPCG_E6_of_odd_char`, `not_isPCG_E7_of_odd_char`, `not_isPCG_E8_of_odd_char`, `not_isPCG_B_of_odd_char`, `not_isPCG_D_of_odd_char`, `not_isPCG_twistedD_of_odd_char`, `not_isPCG_twistedE6_of_odd_char` |
 | §§5.2–5.3 (even-char `q = 2^e ≥ 4` Lie-type families, incl. `²D_l`) | `not_isPCG_geckCandidate_of_even_char_ge_four_fixed`, `not_isPCG_geckCandidate_of_even_char_ge_four`, `not_isPCG_B_of_even_char_ge_four`, `not_isPCG_D_of_even_char_ge_four`, `not_isPCG_twistedD_of_even_char_ge_four`, `not_isPCG_F4_of_even_char_ge_four`, `not_isPCG_E6_of_even_char_ge_four`, `not_isPCG_E7_of_even_char_ge_four`, `not_isPCG_E8_of_even_char_ge_four` |
 
