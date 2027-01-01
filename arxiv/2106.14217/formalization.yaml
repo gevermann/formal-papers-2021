@@ -157,6 +157,27 @@ status:
     - declaration: "Papers.arxiv_2106_14217.not_isPCG_D_of_odd_char"
       file: "Papers/arxiv_2106_14217/LieTypeOdd.lean"
       sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_geckCandidate_of_even_char_ge_four"
+      file: "Papers/arxiv_2106_14217/LieTypeEven.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_B_of_even_char_ge_four"
+      file: "Papers/arxiv_2106_14217/LieTypeEven.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_D_of_even_char_ge_four"
+      file: "Papers/arxiv_2106_14217/LieTypeEven.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_F4_of_even_char_ge_four"
+      file: "Papers/arxiv_2106_14217/LieTypeEven.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_E6_of_even_char_ge_four"
+      file: "Papers/arxiv_2106_14217/LieTypeEven.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_E7_of_even_char_ge_four"
+      file: "Papers/arxiv_2106_14217/LieTypeEven.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2106_14217.not_isPCG_E8_of_even_char_ge_four"
+      file: "Papers/arxiv_2106_14217/LieTypeEven.lean"
+      sorry_count: 0
     - declaration: "Papers.arxiv_2106_14217.not_isPCG_J1"
       file: "Papers/arxiv_2106_14217/J1.lean"
       sorry_count: 0
